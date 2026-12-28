@@ -29,7 +29,8 @@ function applyDeckMode(mode,announce=true){
  if(announce)say(four?"Four-deck layout enabled.":"Two-deck layout enabled. Deck C and D are hidden; their loaded tracks are kept.");
 }
 $("deck-mode-2").addEventListener("click",()=>applyDeckMode("2"));
-$("deck-mode-4").addEventListener("click",()=>applyDeckMode("4",true));\nfunction ensureAudio(){
+$("deck-mode-4").addEventListener("click",()=>applyDeckMode("4",true));
+function ensureAudio(){
  if(audioContext)return;
  audioContext=new(window.AudioContext||window.webkitAudioContext)();
  master=audioContext.createGain();master.gain.value=.9;
