@@ -18,7 +18,18 @@ let audioContext,master,recordDestination,recorder,recorded=[],autoMixTimer=null
 const bpmAnalysisJobs={a:0,b:0};
 const say=text=>{message.textContent=text};
 const fmt=value=>{if(!Number.isFinite(value))return"0:00";const n=Math.max(0,Math.floor(value));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")};
-function applyDeckMode(mode,announce=true){\n const four=mode==="4";document.querySelector(".dj-stage")?.classList.toggle("mode-2",!four);document.querySelectorAll(".dj-deck[data-deck=\\"c\\"],.dj-deck[data-deck=\\"d\\"]").forEach(deck=>deck.hidden=!four);document.querySelectorAll("#channel-c,#channel-d").forEach(control=>{const channel=control.closest(".mixer-channel");if(channel)channel.hidden=!four});$("deck-mode-2").setAttribute("aria-pressed",String(!four));$("deck-mode-4").setAttribute("aria-pressed",String(four));localStorage.setItem("pulsedeck_deck_mode",four?"4":"2");if(announce)say(four?"Four-deck layout enabled.":"Two-deck layout enabled. Deck C and D are hidden; their loaded tracks are kept.");\n}\n$("deck-mode-2").addEventListener("click",()=>applyDeckMode("2"));$("deck-mode-4").addEventListener("click",()=>applyDeckMode("4",true));\nfunction ensureAudio(){
+function applyDeckMode(mode,announce=true){
+ const four=mode==="4";
+ document.querySelector(".dj-stage")?.classList.toggle("mode-2",!four);
+ document.querySelectorAll('.dj-deck[data-deck="c"],.dj-deck[data-deck="d"]').forEach(deck=>deck.hidden=!four);
+ document.querySelectorAll("#channel-c,#channel-d").forEach(control=>{const channel=control.closest(".mixer-channel");if(channel)channel.hidden=!four});
+ $("deck-mode-2").setAttribute("aria-pressed",String(!four));
+ $("deck-mode-4").setAttribute("aria-pressed",String(four));
+ localStorage.setItem("pulsedeck_deck_mode",four?"4":"2");
+ if(announce)say(four?"Four-deck layout enabled.":"Two-deck layout enabled. Deck C and D are hidden; their loaded tracks are kept.");
+}
+$("deck-mode-2").addEventListener("click",()=>applyDeckMode("2"));
+$("deck-mode-4").addEventListener("click",()=>applyDeckMode("4",true));\nfunction ensureAudio(){
  if(audioContext)return;
  audioContext=new(window.AudioContext||window.webkitAudioContext)();
  master=audioContext.createGain();master.gain.value=.9;
