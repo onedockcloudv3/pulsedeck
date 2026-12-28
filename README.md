@@ -1,21 +1,18 @@
 # Pulsedeck
 
-Standalone DJ Studio frontend migrated from OneDock's `apps/web`.
+Independent DJ mixer product. Frontend and API are deployed separately; Neon database is independent from OneDock.
 
-## Migrated files
-- `index.html` (from `dj.html`)
-- `dj.js`
-- `dj.css`
-- `dj-analysis.js`
-- `upload-transfer.js`
-- `brand.css`
-- `onedock-design-system.css`
-- `pulsedeck-icon.svg`
+## API
+- Node 20+, PostgreSQL via Neon.
+- Set `DATABASE_URL` and `ALLOWED_ORIGIN`.
+- Health: `/health`.
+- Account API: `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/me`.
+- Track metadata and playlists are account-scoped.
+
+## Music
+Local files should be loaded and decoded in the browser for live mixing; do not upload every local file to Pulsedeck cloud storage.
+OneDock Premium streaming is a separate OAuth integration. It is intentionally not represented as connected until OneDock issues a Pulsedeck-specific, revocable read-only music token and a secure media-stream endpoint. Do not pass OneDock session cookies or broad Companion tokens to this service.
 
 ## Render
-Static site, publish directory `.`, no build command.
-
-## Important integration limitation
-The copied frontend still calls OneDock account endpoints at relative `/api/account/drive/*` paths. Those calls resolve against the Pulsedeck static-site domain and will not work until a secure API integration is configured. This requires an API origin/proxy plus verified CORS, session-cookie, and CSRF handling. Local audio loading and browser-side mixing are separate from that account-library integration.
-
-The supplied official Pulsedeck and Pulsedeck Premium logo files have not yet been added; the heading currently uses a temporary music glyph rather than reusing the old OneDock DJ logo.
+API service root: repository root; build `npm install`; start `npm start`; health check `/health`.
+Frontend static site remains `https://pulsedeck-ym2j.onrender.com`.
