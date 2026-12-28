@@ -90,11 +90,11 @@ function applyStems(id){
 
 function updateCross(){if(!audioContext)return;const x=Number($("crossfader").value);decks.a.cross.gain.setTargetAtTime(Math.cos(x*Math.PI/2),audioContext.currentTime,.025);decks.b.cross.gain.setTargetAtTime(Math.sin(x*Math.PI/2),audioContext.currentTime,.025)}
 function drawWave(id){const canvas=$("wave-"+id),ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle=id==="a"?"#36c5ed":"#c18cf2";ctx.globalAlpha=.85;ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<w;x+=4){const y=h/2,amp=5+Math.abs(Math.sin(x*.038)*Math.cos(x*.009))*25+Math.abs(Math.sin(x*.12))*9;ctx.moveTo(x,y-amp);ctx.lineTo(x,y+amp)}ctx.stroke();ctx.globalAlpha=1}
-function load(id,input,addToCrate=true){
+async function load(id,input,addToCrate=true){
  if(!input)return;ensureAudio();const d=decks[id];
  const track=input instanceof File?addCrate(input):input;
  if(d.url&&d.url!==track.url&&!crate.some(item=>item.track.url===d.url))URL.revokeObjectURL(d.url);
- d.track=track;d.bpm=null;d.beatOffset=0;d.analysis=null;d.hotCues=[null,null,null,null];d.cueGain.gain.setTargetAtTime(0,audioContext.currentTime,.01);for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).textContent="HOT "+n;for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).classList.remove("active");d.keylock=true;d.audio.preservesPitch=true;if("webkitPreservesPitch" in d.audio)d.audio.webkitPreservesPitch=true;if("mozPreservesPitch" in d.audio)d.audio.mozPreservesPitch=true;$("keylock-"+id).classList.add("active");$("keylock-"+id).textContent="KEYLOCK ON";$("keylock-"+id).setAttribute("aria-pressed","true");d.file=track.file||null;d.url=track.file?track.url:null;d.audio.src=track.url||("/api/account/drive/listen?"+new URLSearchParams({id:track.id}));
+ d.track=track;d.bpm=null;d.beatOffset=0;d.analysis=null;d.hotCues=[null,null,null,null];d.cueGain.gain.setTargetAtTime(0,audioContext.currentTime,.01);for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).textContent="HOT "+n;for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).classList.remove("active");d.keylock=true;d.audio.preservesPitch=true;if("webkitPreservesPitch" in d.audio)d.audio.webkitPreservesPitch=true;if("mozPreservesPitch" in d.audio)d.audio.mozPreservesPitch=true;$("keylock-"+id).classList.add("active");$("keylock-"+id).textContent="KEYLOCK ON";$("keylock-"+id).setAttribute("aria-pressed","true");d.file=track.file||null;d.url=track.file?track.url:null;let playbackUrl=track.url;if(!track.file){const access=localStorage.getItem("pulsedeck_onedock_token");if(!access)throw Error("Connect OneDock before loading library tracks.");const response=await fetch(track.url,{headers:{Authorization:"Bearer "+access}});if(!response.ok)throw Error("OneDock could not stream this track ("+response.status+").");playbackUrl=URL.createObjectURL(await response.blob());d.url=playbackUrl;}d.audio.src=playbackUrl;
  d.audio.load();d.loop=false;d.cue=0;
  $("title-"+id).textContent=track.name.replace(/\.[^.]+$/,"");$("detail-"+id).textContent=track.sourceLabel||(track.file?((track.file.type||"Audio file")+" · "+(track.file.size/1048576).toFixed(1)+" MB"):"OneDock Music · Drive");const origin=$("origin-"+id);if(origin){origin.hidden=false;origin.textContent=sourceNames[sourceOf(track)];origin.className="dj-source-tag is-"+sourceOf(track);}$("status-"+id).textContent="LOADED";$("status-"+id).classList.add("loaded");refreshNextPreview();
  ["play","cue","loop","sync","detect"].forEach(key=>$(key+"-"+id).disabled=false);$("bpm-info-"+id).textContent="Ready to analyse";$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing");
@@ -177,7 +177,7 @@ async function detectBpm(id){
  try{
   let buffer;
   if(d.track.file)buffer=await d.track.file.arrayBuffer();
-  else{const response=await fetch(d.track.url||("/api/account/drive/listen?"+new URLSearchParams({id:d.track.id})),{credentials:"same-origin"});if(!response.ok)throw Error("Could not read this OneDock track for analysis.");const length=Number(response.headers.get("content-length")||0);if(length>60*1024*1024)throw Error("This track is too large for in-browser BPM analysis (60 MB limit).");buffer=await response.arrayBuffer()}
+  else{const response=await fetch(d.track.url,{headers:{Authorization:"Bearer "+(localStorage.getItem("pulsedeck_onedock_token")||"")}});if(!response.ok)throw Error("Could not read this OneDock track for analysis.");const length=Number(response.headers.get("content-length")||0);if(length>60*1024*1024)throw Error("This track is too large for in-browser BPM analysis (60 MB limit).");buffer=await response.arrayBuffer()}
   if(job!==bpmAnalysisJobs[id])return;
   const Context=window.AudioContext||window.webkitAudioContext;if(!Context)throw Error("Web Audio is not supported in this browser.");const context=new Context();let decoded;
   try{decoded=await context.decodeAudioData(buffer.slice(0))}finally{await context.close().catch(()=>{})}
@@ -551,7 +551,10 @@ $("record-mix").addEventListener("click",()=>{
 });
 
 async function libraryRequest(path){
- const response=await fetch("/api/account/drive/"+path,{credentials:"same-origin",headers:{Accept:"application/json"}});
+ const token=localStorage.getItem("pulsedeck_onedock_token");if(!token)throw Error("Connect OneDock to access your music library.");
+ const clean=String(path).split("?")[0],query=String(path).includes("?")?String(path).slice(String(path).indexOf("?")+1):"";
+ const route=clean==="files"?"files":clean==="flow-uploads"?"flow":clean==="playlists"?"playlists":clean==="playlist"?"playlists":clean;
+ const response=await fetch("https://zunko-api.onrender.com/api/account/pulsedeck/music/"+route+(query?"?"+query:""),{headers:{Accept:"application/json",Authorization:"Bearer "+token}});
  let data={};try{data=await response.json()}catch{}
  if(response.status===401){location.assign("/account?"+new URLSearchParams({next:"/dj"}));throw Error("Sign in to connect OneDock Music.")}
  if(!response.ok)throw Error(data.error||"Could not load your OneDock library.");
@@ -562,12 +565,12 @@ const selectedTracks=new Set();
 function normaliseLibraryTrack(file){
  const id=String(file?.id||file?.file_id||"").trim(),name=String(file?.name||file?.filename||"").trim();
  if(!id||!name)return null;
- return{id,name,url:"/api/account/drive/listen?"+new URLSearchParams({id}),sourceLabel:"OneDock Music · Drive",file:null};
+ return{id,name,url:"https://zunko-api.onrender.com/api/account/pulsedeck/music/stream?"+new URLSearchParams({id}),source:"drive",sourceLabel:"OneDock Music · Drive",file:null};
 }
 function normaliseFlowTrack(row){
  const version=String(row?.id||"").trim(),name=String(row?.name||"").trim(),artist=String(row?.artist||"").trim();
  if(!version||!name)return null;
- return{id:"flow:"+version,name,artist,source:"flow",url:"/api/account/drive/flow-listen?"+new URLSearchParams({id:version}),sourceLabel:(artist?artist+" · ":"")+"Flow Music",file:null};
+ return{id:"flow:"+version,name,artist,source:"flow",url:"https://zunko-api.onrender.com/api/account/pulsedeck/music/stream?"+new URLSearchParams({id:version,source:"flow"}),sourceLabel:(artist?artist+" · ":"")+"Flow Music",file:null};
 }
 const sourceTracks=()=>librarySource==="flow"?flowTracks:libraryTracks;
 function matchingTracks(){
