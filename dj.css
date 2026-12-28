@@ -275,3 +275,6 @@ body.onedock-dj-page #dj-main :is(.dj-automix p,.dj-monitor-panel p){color:var(-
  .dj-upnext-row{grid-template-columns:18px 22px minmax(0,1fr) 30px;padding:9px 7px}
  .dj-upnext-row strong{font-size:.75rem}
 }
+
+/* Four-deck Premium layout */
+.dj-stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.dj-stage>.dj-center{grid-column:1/-1;grid-row:2}.dj-stage>.dj-deck{min-width:0}.deck-c{border-top:3px solid #45d6a5}.deck-d{border-top:3px solid #f0b85a}.deck-c .disc-label{background:#168c70}.deck-d .disc-label{background:#b87925}.mixer-grid{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(180px,2fr)}.mixer-channel{min-width:0}@media(max-width:900px){.dj-stage{grid-template-columns:1fr}.dj-stage>.dj-center{grid-column:1;grid-row:auto}.mixer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.crossfader{grid-column:1/-1}}
