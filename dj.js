@@ -566,7 +566,7 @@ async function libraryRequest(path){
  const token=localStorage.getItem("pulsedeck_onedock_token");if(!token)throw Error("Connect OneDock to access your music library.");
  const clean=String(path).split("?")[0],query=String(path).includes("?")?String(path).slice(String(path).indexOf("?")+1):"";
  const route=clean==="files"?"files":clean==="flow-uploads"?"flow":clean==="playlists"?"playlists":clean==="playlist"?"playlists":clean;
- const response=await fetch("https://onedock.cloud/api/account/pulsedeck/music/"+route+(query?"?"+query:""),{headers:{Accept:"application/json",Authorization:"Bearer "+token}});
+ const response=await fetch("https://zunko-api.onrender.com/api/account/pulsedeck/music/"+route+(query?"?"+query:""),{headers:{Accept:"application/json",Authorization:"Bearer "+token}});
  let data={};try{data=await response.json()}catch{}
  if(response.status===401){location.assign("/account?"+new URLSearchParams({next:"/dj"}));throw Error("Sign in to connect OneDock Music.")}
  if(!response.ok)throw Error(data.error||"Could not load your OneDock library.");
@@ -577,12 +577,12 @@ const selectedTracks=new Set();
 function normaliseLibraryTrack(file){
  const id=String(file?.id||file?.file_id||"").trim(),name=String(file?.name||file?.filename||"").trim();
  if(!id||!name)return null;
- return{id,name,url:"https://onedock.cloud/api/account/pulsedeck/music/stream?"+new URLSearchParams({id}),source:"drive",sourceLabel:"OneDock Music · Drive",file:null};
+ return{id,name,url:"https://zunko-api.onrender.com/api/account/pulsedeck/music/stream?"+new URLSearchParams({id}),source:"drive",sourceLabel:"OneDock Music · Drive",file:null};
 }
 function normaliseFlowTrack(row){
  const version=String(row?.id||"").trim(),name=String(row?.name||"").trim(),artist=String(row?.artist||"").trim();
  if(!version||!name)return null;
- return{id:"flow:"+version,name,artist,source:"flow",url:"https://onedock.cloud/api/account/pulsedeck/music/stream?"+new URLSearchParams({id:version,source:"flow"}),sourceLabel:(artist?artist+" · ":"")+"Flow Music",file:null};
+ return{id:"flow:"+version,name,artist,source:"flow",url:"https://zunko-api.onrender.com/api/account/pulsedeck/music/stream?"+new URLSearchParams({id:version,source:"flow"}),sourceLabel:(artist?artist+" · ":"")+"Flow Music",file:null};
 }
 const sourceTracks=()=>librarySource==="flow"?flowTracks:libraryTracks;
 function matchingTracks(){
