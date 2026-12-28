@@ -907,7 +907,8 @@ async function restoreDjMix(){
  say("Your previous My Mix has been restored. Tracks are loaded paused and ready to play.");
 }
 async function initDjWorkspacePersistence(){
- try{await refreshOneDockLibrary();await restoreDjMix()}catch(error){console.warn("DJ workspace restore was skipped:",error)}
+ applyDeckMode(localStorage.getItem("pulsedeck_deck_mode")==="4"?"4":"2",false);
+ try{await refreshOneDockLibrary();await restoreDjMix()}catch(error){console.warn("DJ workspace restore was skipped:",error);$("library-status").textContent="Music library could not load: "+(error?.message||"Unknown error")+". Use Refresh to try again.";}
  djRestoreComplete=true;
  // Persist ongoing crate/deck/control changes without waiting for the browser to close.
  document.addEventListener("input",event=>{if(event.target.closest(".dj-shell"))scheduleDjMixSave()});
