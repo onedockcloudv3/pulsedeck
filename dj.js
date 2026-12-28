@@ -25,7 +25,7 @@ function ensureAudio(){
  const compressor=audioContext.createDynamicsCompressor();compressor.threshold.value=-8;compressor.knee.value=10;compressor.ratio.value=4;compressor.attack.value=.004;compressor.release.value=.18;
  master.connect(compressor);compressor.connect(audioContext.destination);
  recordDestination=audioContext.createMediaStreamDestination();compressor.connect(recordDestination);cueBus=audioContext.createGain();cueBus.gain.value=1;cueStream=audioContext.createMediaStreamDestination();cueBus.connect(cueStream);cueAudio=document.createElement("audio");cueAudio.autoplay=true;cueAudio.srcObject=cueStream.stream;cueAudio.setAttribute("aria-label","Headphone cue monitor");cueAudio.style.display="none";document.body.append(cueAudio);
- for(const id of ["a","b"]){
+ for(const id of ["a","b","c","d"]){
   const audio=$("audio-"+id),source=audioContext.createMediaElementSource(audio),gain=audioContext.createGain();
   const low=audioContext.createBiquadFilter();low.type="lowshelf";low.frequency.value=180;
   const mid=audioContext.createBiquadFilter();mid.type="peaking";mid.frequency.value=1000;mid.Q.value=.8;
@@ -88,7 +88,7 @@ function applyStems(id){
  for(const name of stemNames)d.stem[name].gain.setTargetAtTime(!all&&d.stemOn[name]?1:0,now,.02);
 }
 
-function updateCross(){if(!audioContext)return;const x=Number($("crossfader").value);decks.a.cross.gain.setTargetAtTime(Math.cos(x*Math.PI/2),audioContext.currentTime,.025);decks.b.cross.gain.setTargetAtTime(Math.sin(x*Math.PI/2),audioContext.currentTime,.025)}
+function updateCross(){if(!audioContext)return;const x=Number($("crossfader").value),left=Math.cos(x*Math.PI/2),right=Math.sin(x*Math.PI/2);for(const id of ["a","c"])decks[id]?.cross.gain.setTargetAtTime(left,audioContext.currentTime,.025);for(const id of ["b","d"])decks[id]?.cross.gain.setTargetAtTime(right,audioContext.currentTime,.025)}
 function drawWave(id){const canvas=$("wave-"+id),ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle=id==="a"?"#36c5ed":"#c18cf2";ctx.globalAlpha=.85;ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<w;x+=4){const y=h/2,amp=5+Math.abs(Math.sin(x*.038)*Math.cos(x*.009))*25+Math.abs(Math.sin(x*.12))*9;ctx.moveTo(x,y-amp);ctx.lineTo(x,y+amp)}ctx.stroke();ctx.globalAlpha=1}
 async function load(id,input,addToCrate=true){
  if(!input)return;ensureAudio();const d=decks[id];
@@ -135,7 +135,7 @@ function renderCrate(){
   const name=document.createElement("strong");name.textContent=item.track.name;
   const badge=document.createElement("span");badge.className="dj-source-tag is-"+sourceOf(item.track);badge.textContent=sourceNames[sourceOf(item.track)];row.append(name,badge);
   const queue=document.createElement("button");queue.type="button";queue.className="crate-load";const queued=upNext.some(track=>track.id===item.track.id),played=playedTrackIds.has(item.track.id);queue.textContent=played?"✓ Played":queued?"✓ Queued":"+ Queue";queue.disabled=queued||played;queue.title=played?"Already played in this session":"";queue.addEventListener("click",()=>addToUpNext(item.track));row.append(queue);
-  for(const id of ["a","b"]){const button=document.createElement("button");button.type="button";button.textContent=id.toUpperCase();button.className="crate-load"+(decks[id]?.track?.id===item.track.id?" is-hot":"");button.addEventListener("click",()=>load(id,item.track));row.append(button)}
+  for(const id of ["a","b","c","d"]){const button=document.createElement("button");button.type="button";button.textContent=id.toUpperCase();button.className="crate-load"+(decks[id]?.track?.id===item.track.id?" is-hot":"");button.addEventListener("click",()=>load(id,item.track));row.append(button)}
   $("crate-list").append(row);
  });
  refreshNextPreview();renderUpNext();$("library-count").textContent=crate.length+" tracks in My Mix";
@@ -238,7 +238,7 @@ function setFx(kind){
  ensureAudio();
  const buttons=[...document.querySelectorAll("[data-fx]")];
  const active=kind!=="reset"&&buttons.find(b=>b.dataset.fx===kind)?.classList.contains("active");
- for(const id of ["a","b"]){
+ for(const id of ["a","b","c","d"]){
   const d=decks[id];
   if(d.fx){d.fx.disconnect();d.fx=null}
   d.channel.disconnect();
@@ -264,17 +264,17 @@ function setFx(kind){
 }
 document.querySelectorAll("[data-fx]").forEach(button=>button.addEventListener("click",()=>setFx(button.dataset.fx)));
 document.querySelectorAll("[data-sample]").forEach(button=>button.addEventListener("click",()=>sample(button.dataset.sample)));
-$("library-files").addEventListener("change",e=>{const selected=[...e.target.files];const files=selected.filter(file=>file.type.startsWith("audio/")||/\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|aiff|aif)$/i.test(file.name));if(!files.length){say("No supported audio files found. Choose MP3, WAV, M4A, AAC, OGG, FLAC or OPUS files.");e.target.value="";return;}const tracks=files.map(addCrate);if(tracks[0])load("a",tracks[0],false);if(tracks[1])load("b",tracks[1],false);say(files.length+" audio file(s) added. "+(tracks.length>0?"First track loaded on Deck A. ":"")+(tracks.length>1?"Second track loaded on Deck B. ":"")+(tracks.length>2?(tracks.length-2)+" more in My Mix.":""));e.target.value=""});
+$("library-files").addEventListener("change",e=>{const selected=[...e.target.files];const files=selected.filter(file=>file.type.startsWith("audio/")||/\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|aiff|aif)$/i.test(file.name));if(!files.length){say("No supported audio files found. Choose MP3, WAV, M4A, AAC, OGG, FLAC or OPUS files.");e.target.value="";return;}const tracks=files.map(addCrate);if(tracks[0])load("a",tracks[0],false);if(tracks[1])load("b",tracks[1],false);if(tracks[2])load("c",tracks[2],false);if(tracks[3])load("d",tracks[3],false);say(files.length+" audio file(s) added to My Mix; up to four loaded across the decks.");e.target.value=""});
 $("keylock-a").addEventListener("click",()=>toggleKeylock("a"));
-$("keylock-b").addEventListener("click",()=>toggleKeylock("b"));
+$("keylock-b").addEventListener("click",()=>toggleKeylock("b"));$("keylock-c").addEventListener("click",()=>toggleKeylock("c"));$("keylock-d").addEventListener("click",()=>toggleKeylock("d"));
 function toggleKeylock(id){const d=decks[id];if(!d)return;d.keylock=!d.keylock;d.audio.preservesPitch=d.keylock;if("webkitPreservesPitch" in d.audio)d.audio.webkitPreservesPitch=d.keylock;if("mozPreservesPitch" in d.audio)d.audio.mozPreservesPitch=d.keylock;const button=$("keylock-"+id);button.classList.toggle("active",d.keylock);button.textContent=d.keylock?"KEYLOCK ON":"KEYLOCK OFF";button.setAttribute("aria-pressed",String(d.keylock));say("Deck "+id.toUpperCase()+" key lock "+(d.keylock?"enabled.":"disabled."))}
 ensureAudio();
-for(const id of ["a","b"]){wireDeck(id);drawWave(id)}
+for(const id of ["a","b","c","d"]){wireDeck(id);drawWave(id)}
 $("crossfader").addEventListener("input",updateCross);
 $("channel-a").addEventListener("input",e=>{ensureAudio();decks.a.channel.gain.value=Number(e.target.value)});
-$("channel-b").addEventListener("input",e=>{ensureAudio();decks.b.channel.gain.value=Number(e.target.value)});
-$("stop-all").addEventListener("click",()=>{for(const id of ["a","b"]){if(decks[id]){decks[id].audio.pause();$("play-"+id).disabled=!decks[id].track;$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing")}}stopAutoMixTimers();$("automix").disabled=false;$("automix").textContent="▶ Start AutoMix";$("mix-in-now").disabled=true;hideAutoMixProgress();say("Both decks stopped.")});
-function setMixCross(value,style){const x=Math.max(0,Math.min(1,value));$("crossfader").value=String(x);if(!audioContext)return;const a=style==="linear"?1-x:Math.cos(x*Math.PI/2),b=style==="linear"?x:Math.sin(x*Math.PI/2);decks.a.cross.gain.setTargetAtTime(a,audioContext.currentTime,.025);decks.b.cross.gain.setTargetAtTime(b,audioContext.currentTime,.025)}
+$("channel-b").addEventListener("input",e=>{ensureAudio();decks.b.channel.gain.value=Number(e.target.value)});for(const id of ["c","d"])$("channel-"+id).addEventListener("input",e=>{ensureAudio();decks[id].channel.gain.value=Number(e.target.value)});
+$("stop-all").addEventListener("click",()=>{for(const id of ["a","b","c","d"]){if(decks[id]){decks[id].audio.pause();$("play-"+id).disabled=!decks[id].track;$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing")}}stopAutoMixTimers();$("automix").disabled=false;$("automix").textContent="▶ Start AutoMix";$("mix-in-now").disabled=true;hideAutoMixProgress();say("All four decks stopped.")});
+function setMixCross(value,style){const x=Math.max(0,Math.min(1,value));$("crossfader").value=String(x);if(!audioContext)return;const a=style==="linear"?1-x:Math.cos(x*Math.PI/2),b=style==="linear"?x:Math.sin(x*Math.PI/2);for(const id of ["a","c"])decks[id].cross.gain.setTargetAtTime(a,audioContext.currentTime,.025);for(const id of ["b","d"])decks[id].cross.gain.setTargetAtTime(b,audioContext.currentTime,.025)}
 function stopAutoMixTimers(){if(autoMixTimer){clearInterval(autoMixTimer);autoMixTimer=null}if(autoMixFadeTimer){clearInterval(autoMixFadeTimer);autoMixFadeTimer=null}}
 function updateAutoMixProgress(activeId,queuedId,triggerAt,transitioning=false,transitionStarted=0){
  const panel=$("automix-progress"),current=$("automix-current"),next=$("automix-next"),countdown=$("automix-countdown"),bar=$("automix-progress-bar"),phase=$("automix-phase");
@@ -700,7 +700,7 @@ $("library-folder").addEventListener("change",event=>{
  if(!files.length){say("That folder has no supported audio files.");return}
  const tracks=files.map(addCrate);
  if(tracks[0]&&!decks.a?.track)load("a",tracks[0],false);
- if(tracks[1]&&!decks.b?.track)load("b",tracks[1],false);
+ if(tracks[1]&&!decks.b?.track)load("b",tracks[1],false);if(tracks[2]&&!decks.c?.track)load("c",tracks[2],false);if(tracks[3]&&!decks.d?.track)load("d",tracks[3],false);
  say(files.length+" file(s) from that folder added to My Mix.");
 });
 $("load-playlist").addEventListener("click",async()=>{
@@ -760,7 +760,7 @@ if(computerDrop){
   say(files.length+" file(s) added from this computer.");
  });
 }
-for(const id of ["a","b"]){
+for(const id of ["a","b","c","d"]){
  const deck=document.querySelector('.dj-deck[data-deck="'+id+'"]');
  if(!deck)continue;
  deck.addEventListener("dragover",event=>{if([...event.dataTransfer.types].includes("Files")){event.preventDefault();deck.classList.add("is-over")}});
@@ -815,7 +815,7 @@ function serialiseDjTrack(track){
 }
 function djMixSnapshot(){
  const deckState={};
- for(const id of ["a","b"]){
+ for(const id of ["a","b","c","d"]){
   const d=decks[id],audio=d?.audio;
   deckState[id]={
    track:serialiseDjTrack(d?.track),time:Number(audio?.currentTime)||0,
@@ -827,7 +827,7 @@ function djMixSnapshot(){
   };
  }
  return{version:1,savedAt:Date.now(),crate:crate.map(item=>serialiseDjTrack(item.track)).filter(Boolean),decks:deckState,
-  crossfader:$("crossfader")?.value,channelA:$("channel-a")?.value,channelB:$("channel-b")?.value,
+  crossfader:$("crossfader")?.value,channelA:$("channel-a")?.value,channelB:$("channel-b")?.value,channelC:$("channel-c")?.value,channelD:$("channel-d")?.value,
   automixDuration:$("automix-duration")?.value,automixMode:$("automix-mode")?.value,automixEnergy:$("automix-energy")?.value,automixStyle:$("automix-style")?.value};
 }
 function scheduleDjMixSave(){
@@ -863,7 +863,7 @@ async function restoreDjMix(){
   if(track){restored.set(item.id,track);if(!crate.some(entry=>entry.track.id===track.id))crate.push({track})}
  }
  renderCrate();
- for(const id of ["a","b"]){
+ for(const id of ["a","b","c","d"]){
   const state=saved.decks?.[id];if(!state?.track)continue;
   let track=restored.get(state.track.id)||findRestoredTrack(state.track);
   if(!track&&state.track.isLocal){
@@ -889,8 +889,8 @@ async function restoreDjMix(){
   const restorePosition=()=>{if(Number.isFinite(d.audio.duration))d.audio.currentTime=Math.min(position,Math.max(0,d.audio.duration-.05));d.audio.removeEventListener("loadedmetadata",restorePosition)};
   if(d.audio.readyState>=1)restorePosition();else d.audio.addEventListener("loadedmetadata",restorePosition);
  }
- for(const [control,value] of [["crossfader",saved.crossfader],["channel-a",saved.channelA],["channel-b",saved.channelB],["automix-duration",saved.automixDuration],["automix-mode",saved.automixMode],["automix-energy",saved.automixEnergy],["automix-style",saved.automixStyle]])if(value!==undefined&&$(control))$(control).value=value;
- ensureAudio();updateCross();decks.a.channel.gain.value=Number(saved.channelA??1);decks.b.channel.gain.value=Number(saved.channelB??1);
+ for(const [control,value] of [["crossfader",saved.crossfader],["channel-a",saved.channelA],["channel-b",saved.channelB],["channel-c",saved.channelC],["channel-d",saved.channelD],["automix-duration",saved.automixDuration],["automix-mode",saved.automixMode],["automix-energy",saved.automixEnergy],["automix-style",saved.automixStyle]])if(value!==undefined&&$(control))$(control).value=value;
+ ensureAudio();updateCross();for(const id of ["a","b","c","d"])decks[id].channel.gain.value=Number(saved["channel"+id.toUpperCase()]??1);
  renderCrate();
  say("Your previous My Mix has been restored. Tracks are loaded paused and ready to play.");
 }
@@ -901,7 +901,7 @@ async function initDjWorkspacePersistence(){
  document.addEventListener("input",event=>{if(event.target.closest(".dj-shell"))scheduleDjMixSave()});
  document.addEventListener("change",event=>{if(event.target.closest(".dj-shell"))scheduleDjMixSave()});
  document.addEventListener("click",event=>{if(event.target.closest(".dj-shell button"))scheduleDjMixSave()});
- for(const id of ["a","b"]){
+ for(const id of ["a","b","c","d"]){
   decks[id].audio.addEventListener("timeupdate",scheduleDjMixSave);
   decks[id].audio.addEventListener("pause",scheduleDjMixSave);
  }
