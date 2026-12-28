@@ -566,7 +566,7 @@ async function libraryRequest(path){
  const token=localStorage.getItem("pulsedeck_onedock_token");if(!token)throw Error("Connect OneDock to access your music library.");
  const clean=String(path).split("?")[0],query=String(path).includes("?")?String(path).slice(String(path).indexOf("?")+1):"";
  const route=clean==="files"?"files":clean==="flow-uploads"?"flow":clean==="playlists"?"playlists":clean==="playlist"?"playlists":clean;
- const response=await fetch("https://zunko-api.onrender.com/api/account/pulsedeck/music/"+route+(query?"?"+query:""),{headers:{Accept:"application/json",Authorization:"Bearer "+token}});
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);let response;try{response=await fetch("https://onedock.cloud/api/account/pulsedeck/music/"+route+(query?"?"+query:""),{headers:{Accept:"application/json",Authorization:"Bearer "+token},signal:controller.signal,credentials:"omit",cache:"no-store"});}catch(error){if(error.name==="AbortError")throw Error("OneDock Music request timed out. Check the OneDock API and try Refresh.");throw Error("Could not reach OneDock Music API: "+error.message);}finally{clearTimeout(timeout)}
  let data={};try{data=await response.json()}catch{}
  if(response.status===401){location.assign("/account?"+new URLSearchParams({next:"/dj"}));throw Error("Sign in to connect OneDock Music.")}
  if(!response.ok)throw Error(data.error||"Could not load your OneDock library.");
@@ -622,9 +622,12 @@ async function loadMyMusic(){
 async function refreshOneDockLibrary(){
  const status=$("library-status"),refresh=$("refresh-library");refresh.disabled=true;status.textContent="Connecting to OneDock Music…";
  const notes=[];let playlistCount=0;
+ status.textContent="Loading My Music…";
  try{libraryTracks=await loadMyMusic()}catch(error){libraryTracks=[];notes.push("My Music failed: "+error.message)}
+ status.textContent="Loading Flow Music…";
  try{const data=await libraryRequest("flow-uploads");flowTracks=(Array.isArray(data.tracks)?data.tracks:[]).map(normaliseFlowTrack).filter(Boolean)}
  catch(error){flowTracks=[];notes.push("Flow Music failed: "+error.message)}
+ status.textContent="Loading playlists…";
  try{
   const data=await libraryRequest("playlists?"+new URLSearchParams({kind:"audio"}));
   const playlists=Array.isArray(data.playlists)?data.playlists:Array.isArray(data.items)?data.items:[];
