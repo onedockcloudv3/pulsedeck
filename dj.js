@@ -668,7 +668,7 @@ function renderLibraryTracks(){
   const tick=document.createElement("input");tick.type="checkbox";tick.checked=selectedTracks.has(track.id);tick.setAttribute("aria-label","Select "+track.name);
   tick.addEventListener("change",()=>{if(tick.checked)selectedTracks.add(track.id);else selectedTracks.delete(track.id);updateSelection()});
   const name=document.createElement("strong");name.textContent=track.name;name.title=track.name;
-  const source=document.createElement("span");source.textContent=flow?(track.artist||"Flow Music"):"My Music";
+  const source=document.createElement("span");source.textContent=flow?(track.artist||"Flow Music"):(track.file?"Computer import":"My Music");
   const add=document.createElement("button");add.type="button";add.textContent=upNext.some(item=>item.id===track.id)?"✓ Queued":"＋ Add to Up Next";add.disabled=upNext.some(item=>item.id===track.id)||playedTrackIds.has(track.id);add.addEventListener("click",()=>addToUpNext(track));
   const a=document.createElement("button");a.type="button";a.textContent="Deck A";a.addEventListener("click",()=>load("a",track));
   const b=document.createElement("button");b.type="button";b.textContent="Deck B";b.addEventListener("click",()=>load("b",track));
@@ -775,7 +775,7 @@ $("clear-session")?.addEventListener("click",()=>{
  for(const id of ["a","b"]){
   const d=decks[id],audio=$("audio-"+id);
   if(audio){audio.pause();audio.removeAttribute("src");audio.load();audio.currentTime=0}
-  if(d?.url?.startsWith("blob:"))revoke.add(d.url);
+  if(d?.url?.startsWith("blob:")&&!crate.some(item=>item.track.url===d.url))revoke.add(d.url);
   if(d){d.track=null;d.file=null;d.url=null;d.bpm=null;d.key=null;d.analysis=null;d.beatOffset=0;d.cue=0;d.loop=false;d.hotCues=[null,null,null,null]}
   $("title-"+id).textContent="No track loaded";$("detail-"+id).textContent="Load a track to begin";$("status-"+id).textContent="EMPTY";$("status-"+id).classList.remove("loaded");
   $("origin-"+id)?.setAttribute("hidden","");
