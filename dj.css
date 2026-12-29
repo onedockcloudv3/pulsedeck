@@ -702,3 +702,11 @@ body.pd-fullscreen-active .pd-sidebar,body.pd-fullscreen-active .pd-sidebar-togg
 .dj-library-workspace{grid-template-columns:minmax(0,1fr)!important;width:100%;max-width:none}
 .dj-library-workspace>.dj-library-panel{grid-column:1/-1;width:100%;min-width:0}
 .dj-music-browser .onedock-tracks{max-height:520px}
+
+
+/* Pulsedeck studio is a full-width workspace; remove the redundant side navigation. */
+body.onedock-dj-page{padding-left:0!important}
+body.onedock-dj-page .dj-shell{margin-left:auto!important;width:100%;max-width:1600px}
+body.onedock-dj-page .pd-now-playing{left:0!important}
+body.onedock-dj-page .pd-sidebar,body.onedock-dj-page .pd-sidebar-toggle{display:none!important}
+@media(max-width:760px){body.onedock-dj-page{padding-left:0!important}}
