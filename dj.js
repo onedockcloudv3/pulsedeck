@@ -97,10 +97,22 @@ function applyStems(id){
 function updateCross(){if(!audioContext)return;const x=Number($("crossfader").value),left=Math.cos(x*Math.PI/2),right=Math.sin(x*Math.PI/2);for(const id of ["a","c"])decks[id]?.cross.gain.setTargetAtTime(left,audioContext.currentTime,.025);for(const id of ["b","d"])decks[id]?.cross.gain.setTargetAtTime(right,audioContext.currentTime,.025)}
 function drawWave(id){const canvas=$("wave-"+id),ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle=id==="a"?"#36c5ed":"#c18cf2";ctx.globalAlpha=.85;ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<w;x+=4){const y=h/2,amp=5+Math.abs(Math.sin(x*.038)*Math.cos(x*.009))*25+Math.abs(Math.sin(x*.12))*9;ctx.moveTo(x,y-amp);ctx.lineTo(x,y+amp)}ctx.stroke();ctx.globalAlpha=1}
 async function load(id,input,addToCrate=true){
- if(!input)return;ensureAudio();const d=decks[id];
+ if(!input)return false;ensureAudio();const d=decks[id];
  const track=input instanceof File?addCrate(input):input;
+ let playbackUrl=track.url,objectUrl=null;
+ if(!track.file){
+  const access=localStorage.getItem("pulsedeck_onedock_token");
+  if(!access){say("Connect OneDock before loading library tracks.");return false}
+  let response;
+  try{response=await fetch(track.url,{headers:{Authorization:"Bearer "+access},cache:"no-store"})}
+  catch(error){const message="Could not reach the OneDock audio stream. Check the OneDock API connection and try again. ("+(error?.message||"Network error")+")";$("status-"+id).textContent="STREAM ERROR";say(message);return false}
+  if(!response.ok){const message="OneDock could not stream this track ("+response.status+").";$("status-"+id).textContent="STREAM ERROR";say(message);return false}
+  try{objectUrl=URL.createObjectURL(await response.blob());playbackUrl=objectUrl}
+  catch(error){$("status-"+id).textContent="STREAM ERROR";say("Could not prepare this audio file: "+(error?.message||"Unknown error"));return false}
+ }
  if(d.url&&d.url!==track.url&&!crate.some(item=>item.track.url===d.url))URL.revokeObjectURL(d.url);
- d.track=track;d.bpm=null;d.beatOffset=0;d.analysis=null;d.hotCues=[null,null,null,null];d.cueGain.gain.setTargetAtTime(0,audioContext.currentTime,.01);for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).textContent="HOT "+n;for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).classList.remove("active");d.keylock=true;d.audio.preservesPitch=true;if("webkitPreservesPitch" in d.audio)d.audio.webkitPreservesPitch=true;if("mozPreservesPitch" in d.audio)d.audio.mozPreservesPitch=true;$("keylock-"+id).classList.add("active");$("keylock-"+id).textContent="KEYLOCK ON";$("keylock-"+id).setAttribute("aria-pressed","true");d.file=track.file||null;d.url=track.file?track.url:null;let playbackUrl=track.url;if(!track.file){const access=localStorage.getItem("pulsedeck_onedock_token");if(!access)throw Error("Connect OneDock before loading library tracks.");const response=await fetch(track.url,{headers:{Authorization:"Bearer "+access}});if(!response.ok)throw Error("OneDock could not stream this track ("+response.status+").");playbackUrl=URL.createObjectURL(await response.blob());d.url=playbackUrl;}d.audio.src=playbackUrl;
+ d.track=track;d.bpm=null;d.beatOffset=0;d.analysis=null;d.hotCues=[null,null,null,null];d.cueGain.gain.setTargetAtTime(0,audioContext.currentTime,.01);for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).textContent="HOT "+n;for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).classList.remove("active");d.keylock=true;d.audio.preservesPitch=true;if("webkitPreservesPitch" in d.audio)d.audio.webkitPreservesPitch=true;if("mozPreservesPitch" in d.audio)d.audio.mozPreservesPitch=true;$("keylock-"+id).classList.add("active");$("keylock-"+id).textContent="KEYLOCK ON";$("keylock-"+id).setAttribute("aria-pressed","true");d.file=track.file||null;d.url=track.file?track.url:objectUrl;
+ d.audio.src=playbackUrl;
  d.audio.load();d.loop=false;d.cue=0;
  $("title-"+id).textContent=track.name.replace(/\.[^.]+$/,"");$("detail-"+id).textContent=track.sourceLabel||(track.file?((track.file.type||"Audio file")+" · "+(track.file.size/1048576).toFixed(1)+" MB"):"OneDock Music · Drive");const origin=$("origin-"+id);if(origin){origin.hidden=false;origin.textContent=sourceNames[sourceOf(track)];origin.className="dj-source-tag is-"+sourceOf(track);}$("status-"+id).textContent="LOADED";$("status-"+id).classList.add("loaded");refreshNextPreview();
  ["play","cue","loop","sync","detect"].forEach(key=>$(key+"-"+id).disabled=false);$("bpm-info-"+id).textContent="Ready to analyse";$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing");
