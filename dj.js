@@ -116,7 +116,7 @@ async function load(id,input,addToCrate=true){
  d.audio.load();d.loop=false;d.cue=0;
  $("title-"+id).textContent=track.name.replace(/\.[^.]+$/,"");$("detail-"+id).textContent=track.sourceLabel||(track.file?((track.file.type||"Audio file")+" · "+(track.file.size/1048576).toFixed(1)+" MB"):"OneDock Music · Drive");const origin=$("origin-"+id);if(origin){origin.hidden=false;origin.textContent=sourceNames[sourceOf(track)];origin.className="dj-source-tag is-"+sourceOf(track);}$("status-"+id).textContent="LOADED";$("status-"+id).classList.add("loaded");refreshNextPreview();
  ["play","cue","loop","sync","detect"].forEach(key=>$(key+"-"+id).disabled=false);$("bpm-info-"+id).textContent="Ready to analyse";$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing");
- if(addToCrate){if(track.file)addCrate(track.file);else addCrateTrack(track)}say("Loaded "+track.name+" on Deck "+id.toUpperCase()+".");drawWave(id);
+ if(addToCrate){if(track.file)addCrate(track.file);else addCrateTrack(track)}say("Loaded "+track.name+" on Deck "+id.toUpperCase()+".");drawWave(id);return true;
 }
 function addCrate(file){const id="local:"+file.name+":"+file.size+":"+file.lastModified;const existing=crate.find(item=>item.track.id===id);if(existing)return existing.track;const track={name:file.name,file,url:URL.createObjectURL(file),id};crate.push({track});renderCrate();$("library-count").textContent=crate.length+" tracks in My Mix";return track}
 function addCrateTrack(track){if(!track?.id||!track?.name)return;if(!crate.some(item=>item.track.id===track.id)){crate.push({track});renderCrate()}$("library-count").textContent=crate.length+" tracks in My Mix"}
@@ -394,8 +394,9 @@ $("automix-queue-select").addEventListener("change",async event=>{
  const selected=crate.find(item=>item.track?.id===selectedId)?.track;
  if(!selected)return;
  if(autoMixTimer){clearInterval(autoMixTimer);autoMixTimer=null;}
- load(queuedId,selected,false);
  event.target.disabled=true;
+ const loaded=await load(queuedId,selected,false);
+ if(!loaded){event.target.disabled=false;autoMixContinuous=false;stopAutoMixTimers();$("automix").disabled=false;$("automix").textContent="▶ Start AutoMix";hideAutoMixProgress();say("AutoMix paused: the selected next track could not be loaded.");return;}
  say("Changing upcoming AutoMix track to "+selected.name+" and preparing it…");
  await armNextAutoMix(activeId,queuedId,$("automix"));
  if(autoMixContinuous)event.target.disabled=false;
@@ -453,7 +454,8 @@ async function startMixTransition(fromId,toId,duration,style,button){
    const justFinished=from.track;
    const next=nextCrateTrackAfter(to.track,justFinished);
    if(autoMixContinuous&&next){
-    load(fromId,next,false);
+    const loaded=await load(fromId,next,false);
+    if(!loaded){autoMixContinuous=false;stopAutoMixTimers();button.disabled=false;button.textContent="▶ Start AutoMix";hideAutoMixProgress();say("AutoMix stopped: the next track could not be loaded on Deck "+fromId.toUpperCase()+".");return;}
     say("Deck "+toId.toUpperCase()+" is playing. Next track loaded on Deck "+fromId.toUpperCase()+": "+next.name+".");
     void armNextAutoMix(toId,fromId,button);
    }else{
