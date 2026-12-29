@@ -716,3 +716,56 @@ body.onedock-dj-page .pd-sidebar,body.onedock-dj-page .pd-sidebar-toggle{display
 .pd-top-logo{display:flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;margin-right:5px;border-radius:11px;overflow:hidden}
 .pd-top-logo img{display:block;width:100%;height:100%;object-fit:contain}
 .pd-top-logo:hover{background:rgba(22,213,232,.1)}
+
+
+
+/* Centralise queue, tempo/key analysis and AutoMix controls between the decks. */
+@media(min-width:761px){
+ .dj-stage.mode-2{grid-template-columns:minmax(0,1fr) minmax(270px,310px) minmax(0,1fr);gap:12px;align-items:start}
+ .dj-stage.mode-2>.dj-center{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+ .dj-stage.mode-2 .dj-mixer{grid-column:auto;grid-row:auto;width:100%;min-width:0}
+ .dj-stage.mode-2 .dj-upnext{grid-column:auto;grid-row:auto;width:100%;min-width:0}
+ .dj-stage.mode-2 .dj-automix-section{grid-column:auto;grid-row:auto;width:100%;min-width:0;margin:0}
+}
+.dj-center .dj-upnext{padding:10px;border-radius:13px}
+.dj-center .dj-upnext-head{display:grid;gap:7px}
+.dj-center .dj-upnext-head h2{font-size:.9rem;margin:2px 0}
+.dj-center .dj-upnext-head p{font-size:.65rem;margin:0}
+.dj-center .dj-upnext-actions{justify-content:space-between}
+.dj-center .dj-upnext-dropzone{max-height:145px;overflow:auto}
+.dj-center .dj-upnext-empty{font-size:.66rem;line-height:1.4;padding:8px}
+.dj-center .dj-upnext-row{font-size:.68rem}
+.dj-center .dj-mixer{padding:11px;border-radius:13px}
+.dj-center .dj-mixer .mixer-heading h2{font-size:.85rem}
+.dj-center .dj-mixer .mixer-grid{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;padding:10px 0}
+.dj-center .dj-mixer .mixer-channel{display:none}
+.dj-center .dj-mixer .crossfader{grid-column:1/-1;min-width:0}
+.dj-center .dj-mixer .crossfader input{width:100%}
+.dj-center .dj-automix{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;border-radius:13px}
+.dj-center .dj-automix-heading{display:flex;align-items:center;gap:8px}
+.dj-center .dj-automix-heading strong{font-size:.88rem}
+.dj-center .dj-automix>p{display:none}
+.dj-center .dj-automix-options{display:grid;grid-template-columns:1fr;gap:6px}
+.dj-center .dj-automix-options label{display:grid;grid-template-columns:75px minmax(0,1fr);gap:6px;align-items:center;font-size:.65rem}
+.dj-center .dj-automix-options select{max-width:none;width:100%;font-size:.68rem}
+.dj-center .dj-next-up{display:grid;grid-template-columns:1fr;gap:5px;padding:8px}
+.dj-center .dj-next-up>small,.dj-center .dj-next-up>strong,.dj-center .dj-next-up .automix-queue-picker{grid-column:1;grid-row:auto}
+.dj-center .dj-next-up .automix-queue-picker{display:grid;grid-template-columns:1fr;gap:4px;white-space:normal}
+.dj-center .dj-next-up .automix-queue-picker select{width:100%}
+.dj-center .automix-match{display:grid;grid-template-columns:1fr;gap:7px;padding:8px}
+.dj-center .automix-bpm-pair,.dj-center .automix-key-pair,.dj-center .automix-advice{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin:0;padding:0;border:0;font-size:.62rem}
+.dj-center .automix-bpm-pair>span,.dj-center .automix-key-pair>span{gap:4px}
+.dj-center .automix-tempo{font-size:.58rem}
+.dj-center .automix-advice{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.dj-center .automix-advice button{grid-column:1/-1;width:100%}
+.dj-center .dj-automix-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;white-space:normal}
+.dj-center .dj-automix-actions button{min-height:36px;padding:7px 6px;font-size:.65rem;border-radius:9px}
+.dj-center .dj-automix-actions #automix{background:linear-gradient(110deg,#6625df,#a32be8);border-color:#a76aff;color:#fff}
+.dj-center .dj-automix-actions #mix-in-now{background:linear-gradient(110deg,#087fbd,#16b8dc);border-color:#16b8dc;color:#fff}
+.dj-center .dj-automix-actions #stop-all{background:linear-gradient(110deg,#a92c50,#e34a63);border-color:#f16b83;color:#fff}
+.dj-center .dj-automix-actions #automix-shuffle{background:linear-gradient(110deg,#146b62,#19a78d);border-color:#31c9ad;color:#fff}
+.dj-center .automix-progress{width:100%;box-sizing:border-box}
+@media(max-width:760px){
+ .dj-stage.mode-2>.dj-center{display:flex;flex-direction:column;gap:10px;grid-column:1;grid-row:auto}
+ .dj-center .dj-automix-actions{grid-template-columns:1fr 1fr}
+}
