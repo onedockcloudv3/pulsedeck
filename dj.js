@@ -398,7 +398,9 @@ $("automix-queue-select").addEventListener("change",async event=>{
  event.target.disabled=true;
  const loaded=await load(queuedId,selected,false);
  if(!loaded){event.target.disabled=false;autoMixContinuous=false;stopAutoMixTimers();$("automix").disabled=false;$("automix").textContent="▶ Start AutoMix";hideAutoMixProgress();say("AutoMix paused: the selected next track could not be loaded.");return;}
- say("Changing upcoming AutoMix track to "+selected.name+" and preparing it…");
+ for(let i=upNext.length-1;i>=0;i--)if(upNext[i].id===selected.id)upNext.splice(i,1);
+ renderUpNext();renderCrate();
+ say("Next track confirmed on Deck "+queuedId.toUpperCase()+": "+selected.name+".");
  await armNextAutoMix(activeId,queuedId,$("automix"));
  if(autoMixContinuous)event.target.disabled=false;
 });
