@@ -643,7 +643,7 @@ async function checkRecordingEntitlement(){
  try{return await pulsedeckEntitlementCheck}finally{pulsedeckEntitlementCheck=null}
 }
 
-function applyHeadphonePremiumAccess(allowed){for(const id of ["pd-cue-volume","pd-cue-mix"])if($(id))$(id).disabled=!allowed;const note=$("pd-cue-premium-note");if(note)note.hidden=allowed}
+function applyHeadphonePremiumAccess(allowed){for(const id of ["pd-cue-volume","pd-cue-mix","headphone-a","headphone-b"])if($(id))$(id).disabled=!allowed;const note=$("pd-cue-premium-note");if(note)note.hidden=allowed}
 function applyPremiumThemeAccess(allowed){
  const panel=$("pd-premium-themes");if(!panel)return;
  const access=$("pd-theme-access"),lock=$("pd-theme-lock"),custom=$("pd-custom-colours");
