@@ -785,7 +785,7 @@ function renderLibraryTracks(){
   const energy=document.createElement("label");energy.className="pd-energy-rating";energy.title="Set track energy from 1 to 10";
   const energyTitle=document.createElement("span");energyTitle.textContent="ENERGY";
   const energyValue=document.createElement("output");energyValue.textContent=Number(energyRatings[track.id])||"—";
-  const energyInput=document.createElement("input");energyInput.type="range";energyInput.min="1";energyInput.max="10";energyInput.step="1";energyInput.value=String(Number(energyRatings[track.id])||5);energyInput.disabled=!pulsedeckRecordingEntitled;energyInput.setAttribute("aria-label","Energy rating for "+track.name);
+  const energyInput=document.createElement("input");energyInput.type="range";energyInput.min="1";energyInput.max="10";energyInput.step="1";energyInput.value=String(Number(energyRatings[track.id])||5);energyInput.disabled=!pulsedeckRecordingEntitled;energyInput.setAttribute("data-pd-premium-pad","");energyInput.setAttribute("aria-label","Energy rating for "+track.name);
   energyInput.addEventListener("input",()=>{energyValue.textContent=energyInput.value;saveEnergyRating(track,Number(energyInput.value))});
   energy.append(energyTitle,energyInput,energyValue);
   const add=document.createElement("button");add.type="button";add.textContent=upNext.some(item=>item.id===track.id)?"✓ Queued":"＋ Add to Up Next";add.disabled=upNext.some(item=>item.id===track.id)||playedTrackIds.has(track.id);add.addEventListener("click",()=>addToUpNext(track));
