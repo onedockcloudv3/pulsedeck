@@ -686,3 +686,13 @@ body.pd-fullscreen-active .pd-sidebar,body.pd-fullscreen-active .pd-sidebar-togg
  .dj-automix-section .dj-next-up{grid-template-columns:auto minmax(0,1fr)}
  .dj-automix-section .dj-next-up .automix-queue-picker{grid-column:1/-1;grid-row:2;white-space:normal}
 }
+
+
+/* Single-queue library workflow. */
+.dj-upnext-actions{display:flex;align-items:center;gap:9px}
+.dj-upnext-actions #clear-queue{border:1px solid var(--dj-line);border-radius:8px;padding:6px 10px;background:transparent;color:var(--dj-muted);font-size:.68rem;font-weight:750;cursor:pointer}
+.dj-upnext-actions #clear-queue:hover{border-color:#e26b83;color:#ff9bad}
+.dj-batch-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.dj-batch-bar button{border:1px solid var(--dj-line);border-radius:8px;padding:8px 11px;background:var(--dj-panel2);color:var(--dj-text);font-size:.72rem;font-weight:750;cursor:pointer}
+.dj-batch-bar #add-all-library-tracks{background:var(--dj-blue);border-color:var(--dj-blue);color:#fff}
+.onedock-track-row button:disabled{opacity:.55;cursor:not-allowed}
