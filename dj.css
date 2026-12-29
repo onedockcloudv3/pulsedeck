@@ -639,3 +639,50 @@ body.pd-fullscreen-active .pd-sidebar,body.pd-fullscreen-active .pd-sidebar-togg
   .dj-automix-section .automix-advice{flex-wrap:wrap;margin-left:0}
   .dj-automix-section .dj-automix-actions{flex-wrap:wrap}
 }
+
+
+/* Give NEXT UP its own full-width row above the AutoMix controls. */
+.dj-automix-section .dj-automix{
+  grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-rows:auto auto auto;
+  gap:8px 12px;
+}
+.dj-automix-section .dj-next-up{
+  grid-column:1/-1!important;
+  grid-row:1!important;
+  width:100%;
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) minmax(190px,auto);
+  align-items:center;
+  gap:6px 12px;
+  padding:7px 10px;
+}
+.dj-automix-section .dj-next-up>small{grid-column:1;grid-row:1}
+.dj-automix-section .dj-next-up>strong{grid-column:2;grid-row:1;min-width:0}
+.dj-automix-section .dj-next-up .automix-queue-picker{grid-column:3;grid-row:1;display:flex;align-items:center;gap:8px;margin:0;white-space:nowrap}
+.dj-automix-section .dj-automix-heading{grid-column:1;grid-row:2}
+.dj-automix-section .dj-automix-options{grid-column:2;grid-row:2}
+.dj-automix-section .dj-automix-actions{grid-column:3;grid-row:2}
+.dj-automix-section .automix-match{grid-column:1/-1;grid-row:3}
+.dj-automix-section .automix-progress{grid-column:1/-1;grid-row:4}
+@media(max-width:1050px){
+ .dj-automix-section .dj-automix{grid-template-columns:minmax(0,1fr) auto}
+ .dj-automix-section .dj-next-up{grid-column:1/-1!important;grid-row:1!important;grid-template-columns:auto minmax(0,1fr)}
+ .dj-automix-section .dj-next-up .automix-queue-picker{grid-column:1/-1;grid-row:2}
+ .dj-automix-section .dj-automix-heading{grid-column:1;grid-row:2}
+ .dj-automix-section .dj-automix-options{grid-column:1/-1;grid-row:3;flex-wrap:wrap}
+ .dj-automix-section .dj-automix-actions{grid-column:2;grid-row:2}
+ .dj-automix-section .automix-match{grid-row:4}
+ .dj-automix-section .automix-progress{grid-row:5}
+}
+@media(max-width:680px){
+ .dj-automix-section .dj-automix{grid-template-columns:minmax(0,1fr)}
+ .dj-automix-section .dj-next-up,
+ .dj-automix-section .dj-automix-heading,
+ .dj-automix-section .dj-automix-options,
+ .dj-automix-section .dj-automix-actions,
+ .dj-automix-section .automix-match,
+ .dj-automix-section .automix-progress{grid-column:1;grid-row:auto}
+ .dj-automix-section .dj-next-up{grid-template-columns:auto minmax(0,1fr)}
+ .dj-automix-section .dj-next-up .automix-queue-picker{grid-column:1/-1;grid-row:2;white-space:normal}
+}
