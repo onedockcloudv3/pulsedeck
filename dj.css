@@ -769,3 +769,12 @@ body.onedock-dj-page .pd-sidebar,body.onedock-dj-page .pd-sidebar-toggle{display
  .dj-stage.mode-2>.dj-center{display:flex;flex-direction:column;gap:10px;grid-column:1;grid-row:auto}
  .dj-center .dj-automix-actions{grid-template-columns:1fr 1fr}
 }
+
+
+/* Premium recording state is explicit and fails closed until OneDock confirms access. */
+.pd-recording-lock{display:inline-flex;align-items:center;max-width:260px;padding:6px 9px;border:1px solid #a76aff66;border-radius:9px;background:linear-gradient(110deg,#29134a,#17243a);color:#e5c7ff;font-size:.62rem;line-height:1.35}
+.pd-recording-upgrade{display:inline-flex;align-items:center;padding:8px 10px;border-radius:9px;background:linear-gradient(110deg,#6625df,#a32be8);color:#fff;text-decoration:none;font-size:.68rem;font-weight:800;white-space:nowrap}
+.pd-recording-upgrade:hover{filter:brightness(1.15)}
+#record-mix:disabled{opacity:.72;cursor:not-allowed}
+#record-mix:not(:disabled){background:linear-gradient(110deg,#b51f48,#f04468);border-color:#ff6685;color:#fff}
+@media(max-width:760px){.pd-recording-lock{max-width:none;order:10}.pd-recording-upgrade{order:11}}
