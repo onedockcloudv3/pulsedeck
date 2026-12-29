@@ -915,7 +915,8 @@ async function restoreDjMix(){
    try{const file=await readDjLocalAudio(state.track.id);if(file){const restoredFile=new File([file],state.track.fileName||state.track.name,{type:state.track.fileType||file.type||"audio/mpeg"});track={id:state.track.id,name:state.track.name,file:restoredFile,url:URL.createObjectURL(restoredFile),sourceLabel:"Saved on this device"};if(!crate.some(entry=>entry.track.id===track.id))crate.push({track})}}catch(error){console.warn("Could not restore local deck audio",error)}
   }
   if(!track){$("detail-"+id).textContent="Previously loaded track is no longer available in your OneDock library.";continue}
-  load(id,track,false);
+  const loaded=await load(id,track,false);
+  if(!loaded)continue;
   const d=decks[id];
   for(const key of ["gain","low","mid","high","pitch"]){const control=$(key+"-"+id);if(state[key]!==undefined&&control)control.value=state[key]}
   d.gain.gain.value=Number(state.gain??1);d.low.gain.value=Number(state.low??0);d.mid.gain.value=Number(state.mid??0);d.high.gain.value=Number(state.high??0);
