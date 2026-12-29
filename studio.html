@@ -13,10 +13,11 @@
 <body class="onedock-dj-page">
 <!-- zunko-navigation -->
 <main id="dj-main" class="dj-shell">
+  <button id="pd-sidebar-toggle" class="pd-sidebar-toggle" type="button" aria-label="Hide DJ navigation" aria-expanded="true" title="Hide navigation"><span aria-hidden="true">♫</span></button>
   <aside class="pd-sidebar" aria-label="Pulsedeck navigation">
     <a class="pd-sidebar-brand" href="./index.html"><span class="pd-sidebar-mark">♫</span><strong>Pulsedeck</strong><small>DJ Studio</small></a>
     <nav>
-      <a class="is-active" href="./studio.html"><span>◉</span> Studio</a>
+      <a class="is-active" href="#dj-main"><span>◉</span> Studio</a>
       <a href="#music-sources"><span>▣</span> Library</a>
       <a href="#my-mix"><span>♫</span> My Mix</a>
       <a href="#studio-recording"><span>●</span> Recordings</a>
@@ -228,7 +229,11 @@ window.addEventListener("unhandledrejection",event=>{const status=document.getEl
  function update(){const a=document.getElementById("audio-a"),b=document.getElementById("audio-b"),active=[a,b].find(audio=>audio&&!audio.paused)||[a,b].find(audio=>audio&&audio.currentTime>0);const deck=active===a?"a":"b";const name=document.getElementById("title-"+deck)?.textContent||"Nothing playing";if(title)title.textContent=active?name:"Nothing playing";if(time)time.textContent=active?fmt(active.currentTime):"0:00";if(duration)duration.textContent=active?fmt(active.duration):"0:00";if(progress)progress.style.width=active&&active.duration?Math.min(100,active.currentTime/active.duration*100)+"%":"0%";const recordingNow=document.getElementById("record-mix")?.classList.contains("recording");if(recordDot)recordDot.classList.toggle("is-recording",!!recordingNow);if(recordLabel)recordLabel.textContent="Recording: "+(recordingNow?"On":"Off");if(clock)clock.textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});}
  setInterval(update,500);update();
  document.getElementById("pd-now-fullscreen")?.addEventListener("click",()=>document.getElementById("dj-fullscreen")?.click());
- document.querySelectorAll(".pd-sidebar a[href^='#']").forEach(link=>link.addEventListener("click",event=>{const target=document.querySelector(link.getAttribute("href"));if(target){event.preventDefault();if(target instanceof HTMLDetailsElement){target.open=true;try{localStorage.setItem("pulsedeck_studio_panel_"+target.id,"open")}catch{}}target.scrollIntoView({behavior:"smooth",block:"start"});}}));if(target){event.preventDefault();target.scrollIntoView({behavior:"smooth",block:"start"});}}));
+ document.querySelectorAll(".pd-sidebar a[href^='#']").forEach(link=>link.addEventListener("click",event=>{const target=document.querySelector(link.getAttribute("href"));if(target){event.preventDefault();if(target instanceof HTMLDetailsElement){target.open=true;try{localStorage.setItem("pulsedeck_studio_panel_"+target.id,"open")}catch{}}target.scrollIntoView({behavior:"smooth",block:"start"});}}));
+ const sidebarToggle=document.getElementById("pd-sidebar-toggle");
+ const setSidebarHidden=hidden=>{document.body.classList.toggle("pd-sidebar-hidden",hidden);sidebarToggle?.setAttribute("aria-expanded",String(!hidden));sidebarToggle?.setAttribute("aria-label",hidden?"Show DJ navigation":"Hide DJ navigation");sidebarToggle?.setAttribute("title",hidden?"Show navigation":"Hide navigation");try{localStorage.setItem("pulsedeck_sidebar_hidden",hidden?"1":"0")}catch{}};
+ try{setSidebarHidden(localStorage.getItem("pulsedeck_sidebar_hidden")==="1")}catch{}
+ sidebarToggle?.addEventListener("click",()=>setSidebarHidden(!document.body.classList.contains("pd-sidebar-hidden")));
 })();
 </script>
 <script type="module" src="./dj.js?v=20261229-canonical-stream-api"></script>
