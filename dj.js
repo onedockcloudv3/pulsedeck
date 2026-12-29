@@ -326,7 +326,8 @@ function nextCrateTrackAfter(track,previousTrack=null){
   candidate?.id&&candidate.id!==track.id&&candidate.id!==previousTrack?.id&&!playedTrackIds.has(candidate.id)
  );
  // A two-track crate must still be able to alternate between its two tracks.
- const choices=eligible.length?eligible:crate.map(item=>item.track).filter(candidate=>candidate?.id&&candidate.id!==track.id&&!playedTrackIds.has(candidate.id));
+ // With exactly two tracks, keep alternating once both have played; larger crates still finish after every track has had a turn.
+ const choices=eligible.length?eligible:(crate.length===2?crate.map(item=>item.track).filter(candidate=>candidate?.id&&candidate.id!==track.id):[]);
  if(!choices.length)return null;
  const energy=$("automix-energy")?.value||"build";
  const currentBpm=Number(track.bpm)||Number(decks[autoMixActiveDeck]?.bpm)||0;
