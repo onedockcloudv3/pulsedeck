@@ -477,23 +477,28 @@ $("automix").addEventListener("click",async()=>{
  button.disabled=true;button.textContent="Preparing decks…";
  try{
   ensureAudio();
+  const loadedIds=[a.track?.id,b.track?.id].filter(Boolean);
+  // With no explicit queue, seed it from My Mix in its displayed order.
+  if(!upNext.length)for(const item of crate){const track=item.track;if(track?.id&&!loadedIds.includes(track.id)&&!playedTrackIds.has(track.id))upNext.push(track)}
   const takeNextForDeck=excluded=>{
    while(upNext.length){
-    const candidate=upNext.shift();
-    if(candidate?.id&&!excluded.includes(candidate.id)&&!playedTrackIds.has(candidate.id)){renderUpNext();renderCrate();return candidate}
+    const candidate=upNext[0];
+    if(!candidate?.id||excluded.includes(candidate.id)||playedTrackIds.has(candidate.id)){upNext.shift();continue}
+    upNext.shift();renderUpNext();renderCrate();return candidate;
    }
    return crate.map(item=>item.track).find(track=>track?.id&&!excluded.includes(track.id)&&!playedTrackIds.has(track.id))||null;
   };
-  const loadedIds=[a.track?.id,b.track?.id].filter(Boolean);
   if(!a.track){
    const first=takeNextForDeck(loadedIds);
-   if(!first)throw Error("Add songs to My Mix or Up Next before starting AutoMix.");
-   await load("a",first,false);loadedIds.push(first.id);
+   if(!first)throw Error("Add at least two tracks to My Mix or Up Next before starting AutoMix.");
+   if(!await load("a",first,false))throw Error("The first track could not be loaded on Deck A. Check its OneDock stream and try again.");
+   loadedIds.push(first.id);
   }
   if(!b.track){
    const second=takeNextForDeck(loadedIds);
-   if(!second)throw Error("Add at least two different songs to My Mix or Up Next so AutoMix can prepare Deck B.");
-   await load("b",second,false);loadedIds.push(second.id);
+   if(!second)throw Error("Deck B needs a different next track. Add another track to My Mix or Up Next.");
+   if(!await load("b",second,false))throw Error("The next track could not be loaded on Deck B. Check its OneDock stream and try again.");
+   loadedIds.push(second.id);
   }
   renderUpNext();renderCrate();
   b.audio.pause();b.audio.currentTime=0;
