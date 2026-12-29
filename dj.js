@@ -9,7 +9,7 @@ document.addEventListener("click",event=>{
 });
 
 import {uploadResumable} from "./upload-transfer.js?v=pulsedeck-1";
-import {analyseSections,phraseAlignedStart} from "./dj-analysis.js?v=pulsedeck-1";
+import {analyseSections,phraseAlignedStart,estimateMusicalKey} from "./dj-analysis.js?v=pulsedeck-1";
 const $=id=>document.getElementById(id);
 const message=$("dj-message"),crate=[],decks={},upNext=[],playedTrackIds=new Set();
 const sourceOf=track=>track.file?"computer":track.source==="flow"?"flow":"drive";
@@ -40,7 +40,7 @@ function ensureAudio(){
   source.connect(gain);gain.connect(low);low.connect(mid);mid.connect(high);
   const stem=makeStems(high,channel);
   channel.connect(cross);cross.connect(master);channel.connect(cueGain);cueGain.connect(cueBus);
-  decks[id]={audio,source,gain,low,mid,high,channel,cross,file:null,url:null,track:null,loop:false,cue:0,fx:null,bpm:null,beatOffset:0,analysis:null,keylock:true,cueGain,hotCues:[null,null,null,null],stem,stemOn:{vocal:true,melody:true,bass:true,drum:true}};
+  decks[id]={audio,source,gain,low,mid,high,channel,cross,file:null,url:null,track:null,loop:false,cue:0,fx:null,bpm:null,beatOffset:0,analysis:null,key:null,keylock:true,cueGain,hotCues:[null,null,null,null],stem,stemOn:{vocal:true,melody:true,bass:true,drum:true}};
  }
  updateCross();
 }
@@ -111,7 +111,7 @@ async function load(id,input,addToCrate=true){
   catch(error){$("status-"+id).textContent="STREAM ERROR";say("Could not prepare this audio file: "+(error?.message||"Unknown error"));return false}
  }
  if(d.url&&d.url!==track.url&&!crate.some(item=>item.track.url===d.url))URL.revokeObjectURL(d.url);
- d.track=track;d.bpm=null;d.beatOffset=0;d.analysis=null;d.hotCues=[null,null,null,null];d.cueGain.gain.setTargetAtTime(0,audioContext.currentTime,.01);for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).textContent="HOT "+n;for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).classList.remove("active");d.keylock=true;d.audio.preservesPitch=true;if("webkitPreservesPitch" in d.audio)d.audio.webkitPreservesPitch=true;if("mozPreservesPitch" in d.audio)d.audio.mozPreservesPitch=true;$("keylock-"+id).classList.add("active");$("keylock-"+id).textContent="KEYLOCK ON";$("keylock-"+id).setAttribute("aria-pressed","true");d.file=track.file||null;d.url=track.file?track.url:objectUrl;
+ d.track=track;d.bpm=null;d.key=null;d.beatOffset=0;d.analysis=null;d.hotCues=[null,null,null,null];d.cueGain.gain.setTargetAtTime(0,audioContext.currentTime,.01);for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).textContent="HOT "+n;for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).classList.remove("active");d.keylock=true;d.audio.preservesPitch=true;if("webkitPreservesPitch" in d.audio)d.audio.webkitPreservesPitch=true;if("mozPreservesPitch" in d.audio)d.audio.mozPreservesPitch=true;$("keylock-"+id).classList.add("active");$("keylock-"+id).textContent="KEYLOCK ON";$("keylock-"+id).setAttribute("aria-pressed","true");d.file=track.file||null;d.url=track.file?track.url:objectUrl;
  d.audio.src=playbackUrl;
  d.audio.load();d.loop=false;d.cue=0;
  $("title-"+id).textContent=track.name.replace(/\.[^.]+$/,"");$("detail-"+id).textContent=track.sourceLabel||(track.file?((track.file.type||"Audio file")+" · "+(track.file.size/1048576).toFixed(1)+" MB"):"OneDock Music · Drive");const origin=$("origin-"+id);if(origin){origin.hidden=false;origin.textContent=sourceNames[sourceOf(track)];origin.className="dj-source-tag is-"+sourceOf(track);}$("status-"+id).textContent="LOADED";$("status-"+id).classList.add("loaded");refreshNextPreview();
@@ -186,10 +186,12 @@ function jumpBeat(id,beats){const d=decks[id];if(!d?.track)return;const bpm=deck
 
 function updateAutoMixMatch(){
  const a=Number(decks.a?.bpm),b=Number(decks.b?.bpm);
- const outA=$("automix-bpm-a"),outB=$("automix-bpm-b"),match=$("automix-tempo-match"),mode=$("automix-suggest-mode"),blend=$("automix-suggest-duration"),apply=$("automix-apply-suggestion");
+ const outA=$("automix-bpm-a"),outB=$("automix-bpm-b"),match=$("automix-tempo-match"),mode=$("automix-suggest-mode"),blend=$("automix-suggest-duration"),apply=$("automix-apply-suggestion"),keyA=$("automix-key-a"),keyB=$("automix-key-b"),keyMatch=$("automix-key-match");
+ const ka=decks.a?.key,kb=decks.b?.key;
+ if(keyA)keyA.textContent=ka?.name||"—";if(keyB)keyB.textContent=kb?.name||"—";
  if(outA)outA.textContent=a>0?a.toFixed(1)+" BPM":"— BPM";
  if(outB)outB.textContent=b>0?b.toFixed(1)+" BPM":"— BPM";
- if(!(a>0&&b>0)){if(match)match.textContent="Load both tracks · analyse BPM";if(mode)mode.textContent="Awaiting BPM analysis";if(blend)blend.textContent="—";if(apply)apply.disabled=true;return}
+ if(!(a>0&&b>0)){if(match)match.textContent="Load both tracks · analyse BPM";if(mode)mode.textContent="Awaiting BPM analysis";if(blend)blend.textContent="—";if(apply)apply.disabled=true;if(keyMatch)keyMatch.textContent="Analyse both tracks";return}
  const ratio=Math.max(a,b)/Math.min(a,b),direct=Math.abs(a-b)/Math.max(a,b);
  const halfDouble=Math.abs(a/2-b)/Math.max(a/2,b),doubleHalf=Math.abs(a-b/2)/Math.max(a,b/2);
  const best=Math.min(direct,halfDouble,doubleHalf);
@@ -198,6 +200,7 @@ function updateAutoMixMatch(){
  if(best<=.03){modeValue="beatmatch";durationValue="30";modeLabel="Beat-match blend"}
  else if(best<=.08){modeValue="phrase";durationValue="16";modeLabel="Tempo-synced blend"}
  else{modeValue="crossfade";durationValue="8";modeLabel="Equal-power crossfade"}
+ let harmonic="Key analysis pending";if(ka&&kb){const diff=(kb.tonic-ka.tonic+12)%12;const relative=(ka.mode!==kb.mode&&((ka.mode==="major"&&diff===9)||(ka.mode==="minor"&&diff===3)));const compatible=diff===0||diff===5||diff===7||relative;harmonic=compatible?"Harmonically compatible":"Key clash possible";if(keyMatch)keyMatch.textContent=harmonic+" · "+ka.name+" → "+kb.name;}else if(keyMatch)keyMatch.textContent=harmonic;
  if(match)match.textContent=relation+(best<=.08?" · "+(best*100).toFixed(1)+"% tempo gap":" · consider a half/double-time or manual pitch adjustment");
  if(mode)mode.textContent=modeLabel;
  if(blend)blend.textContent=durationValue+" seconds";
@@ -242,7 +245,7 @@ async function detectBpm(id){
   bpm=Math.max(60,Math.min(200,bpm));const rounded=Math.round(bpm*10)/10;if(job!==bpmAnalysisJobs[id])return;
   const period=60/rounded;let bestOffset=0,bestPhase=-Infinity;
   for(let p=0;p<40;p++){const offset=p/40*period;let score=0;for(let t=0;t<duration;t+=period){const frame=Math.round((t+offset)*frameRate);if(frame>=0&&frame<frames)score+=energy[frame]}if(score>bestPhase){bestPhase=score;bestOffset=offset}}
-  d.beatOffset=bestOffset;d.analysis=analyseSections(decoded,rounded,bestOffset);setDeckBpm(id,rounded,1);const sections=d.analysis;$("bpm-info-"+id).textContent+=" · phrases 8/16/32 · intro "+Math.round(sections.introEnd)+"s · vocal signal "+Math.round(sections.vocalLikelihood*100)+"%";
+  d.beatOffset=bestOffset;d.analysis=analyseSections(decoded,rounded,bestOffset);d.key=estimateMusicalKey(decoded);setDeckBpm(id,rounded,1);const sections=d.analysis;$("bpm-info-"+id).textContent+=" · phrases 8/16/32 · intro "+Math.round(sections.introEnd)+"s · vocal signal "+Math.round(sections.vocalLikelihood*100)+"%";
   say("Deck "+id.toUpperCase()+" analysed: "+rounded.toFixed(1)+" BPM. Use Sync on the other deck to align its beat grid.")
   updateAutoMixMatch();
  }catch(error){if(job===bpmAnalysisJobs[id]){$("bpm-info-"+id).textContent="BPM detection unavailable";say(error.message)}}
