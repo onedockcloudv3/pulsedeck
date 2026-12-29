@@ -710,3 +710,9 @@ body.onedock-dj-page .dj-shell{margin-left:auto!important;width:100%;max-width:1
 body.onedock-dj-page .pd-now-playing{left:0!important}
 body.onedock-dj-page .pd-sidebar,body.onedock-dj-page .pd-sidebar-toggle{display:none!important}
 @media(max-width:760px){body.onedock-dj-page{padding-left:0!important}}
+
+
+/* Pulsedeck brand mark in the studio's top navigation. */
+.pd-top-logo{display:flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;margin-right:5px;border-radius:11px;overflow:hidden}
+.pd-top-logo img{display:block;width:100%;height:100%;object-fit:contain}
+.pd-top-logo:hover{background:rgba(22,213,232,.1)}
