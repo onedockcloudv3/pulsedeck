@@ -597,12 +597,39 @@ $("automix").addEventListener("click",async()=>{
   say("AutoMix could not start: "+(error?.message||"audio playback failed"));
  }finally{button.disabled=false}
 });
+let pulsedeckRecordingEntitled=false;
+async function checkRecordingEntitlement(){
+ const token=localStorage.getItem("pulsedeck_onedock_token")||"";
+ pulsedeckRecordingEntitled=false;
+ const record=$("record-mix"),saveFile=$("save-mix-file"),saveDrive=$("save-mix-drive"),lock=$("pd-recording-lock"),upgrade=$("pd-recording-upgrade");
+ if(!token){
+  if(record){record.disabled=true;record.textContent="🔒 Record Mix · Premium"}
+  if(saveFile)saveFile.disabled=true;if(saveDrive)saveDrive.disabled=true;
+  if(lock){lock.hidden=false;lock.textContent="Premium · Connect OneDock to check recording access."}
+  if(upgrade)upgrade.hidden=false;
+  return false;
+ }
+ if(record){record.disabled=true;record.textContent="Checking Premium…"}
+ try{
+  const response=await fetch("https://onedock.cloud/api/account/companion/entitlements",{method:"GET",headers:{Accept:"application/json",Authorization:"Bearer "+token},credentials:"omit",cache:"no-store"});
+  if(!response.ok)throw Error("Entitlement check failed ("+response.status+")");
+  const data=await response.json();
+  pulsedeckRecordingEntitled=data?.authenticated===true&&data?.entitlements?.pulsedeck_recording===true;
+ }catch(error){pulsedeckRecordingEntitled=false;console.warn("Pulsedeck recording entitlement unavailable:",error?.message||error)}
+ if(record){record.disabled=!pulsedeckRecordingEntitled;record.textContent=pulsedeckRecordingEntitled?"● Record mix":"🔒 Record Mix · Premium"}
+ if(saveFile)saveFile.disabled=!pulsedeckRecordingEntitled||!lastRecording;
+ if(saveDrive)saveDrive.disabled=!pulsedeckRecordingEntitled||!lastRecording;
+ if(lock){lock.hidden=pulsedeckRecordingEntitled;lock.textContent=pulsedeckRecordingEntitled?"":"Premium · Unlock recording and save your DJ mixes with Pulsedeck Premium."}
+ if(upgrade)upgrade.hidden=pulsedeckRecordingEntitled;
+ return pulsedeckRecordingEntitled;
+}
 function updateRecordingTimer(){
  const elapsed=recordingStartedAt?Math.floor((Date.now()-recordingStartedAt)/1000):0;
  const timer=$("recording-timer");
  if(timer)timer.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
 }
-function downloadLastRecording(){
+async function downloadLastRecording(){
+ if(!await checkRecordingEntitlement()){say("Recording and saving mixes requires active OneDock Premium.");return}
  if(!lastRecording){say("Record and stop a mix before saving.");return}
  const url=URL.createObjectURL(lastRecording),a=document.createElement("a");
  a.href=url;a.download=lastRecording.name;document.body.append(a);a.click();a.remove();
@@ -610,8 +637,9 @@ function downloadLastRecording(){
  say("Mix downloaded as "+lastRecording.name);
 }
 $("save-mix-file").addEventListener("click",downloadLastRecording);
-$("save-mix-drive").addEventListener("click",async()=>{if(!lastRecording){say("Record and stop a mix first.");return}const button=$("save-mix-drive");button.disabled=true;button.textContent="Saving to Drive…";try{const saved=await uploadResumable(lastRecording,crypto.randomUUID(),null,(loaded,total)=>{button.textContent="Saving "+Math.floor(loaded/Math.max(1,total)*100)+"%";});if(saved?.skipped){say(saved.reason||"Skipped: this song is already in My Music or Flow.");button.textContent="Save to Drive";return;}say("Mix saved to the root of OneDock Drive: "+lastRecording.name);button.textContent="✓ Saved to Drive";}catch(error){say("Could not save mix to Drive: "+error.message);button.textContent="Save to Drive";}finally{button.disabled=false;}});
-$("record-mix").addEventListener("click",()=>{
+$("save-mix-drive").addEventListener("click",async()=>{if(!await checkRecordingEntitlement()){say("Saving mixes requires active OneDock Premium.");return}if(!lastRecording){say("Record and stop a mix first.");return}const button=$("save-mix-drive");button.disabled=true;button.textContent="Saving to Drive…";try{const saved=await uploadResumable(lastRecording,crypto.randomUUID(),null,(loaded,total)=>{button.textContent="Saving "+Math.floor(loaded/Math.max(1,total)*100)+"%";});if(saved?.skipped){say(saved.reason||"Skipped: this song is already in My Music or Flow.");button.textContent="Save to Drive";return;}say("Mix saved to the root of OneDock Drive: "+lastRecording.name);button.textContent="✓ Saved to Drive";}catch(error){say("Could not save mix to Drive: "+error.message);button.textContent="Save to Drive";}finally{button.disabled=false;}});
+$("record-mix").addEventListener("click",async()=>{
+ if(recorder?.state!=="recording"&&!await checkRecordingEntitlement()){say("Recording and saving mixes requires active OneDock Premium.");return}
  ensureAudio();
  const button=$("record-mix");
  if(recorder?.state==="recording"){button.disabled=true;button.textContent="Finishing…";recorder.stop();return}
@@ -632,7 +660,7 @@ $("record-mix").addEventListener("click",()=>{
   const filename="OneDock-DJ-Mix-"+new Date().toISOString().replace(/[:.]/g,"-")+"."+extension;
   lastRecording=new File([blob],filename,{type:mime});
   $("record-mix").disabled=false;$("record-mix").textContent="● Record mix";$("record-mix").classList.remove("recording");
-  $("save-mix-file").disabled=!blob.size;$("save-mix-drive").disabled=!blob.size;
+  $("save-mix-file").disabled=!blob.size||!pulsedeckRecordingEntitled;$("save-mix-drive").disabled=!blob.size||!pulsedeckRecordingEntitled;
   say(blob.size?"Recording ready ("+(blob.size/1048576).toFixed(1)+" MB). Choose Save as file or Save to Drive.":"No audio was captured. Check that the decks are routed through the master mixer.");
  };
  recorder.start(1000);recordingStartedAt=Date.now();updateRecordingTimer();
@@ -640,6 +668,9 @@ $("record-mix").addEventListener("click",()=>{
  button.textContent="■ Stop recording";button.classList.add("recording");
  say("Recording the master mix. The timer is running.");
 });
+
+void checkRecordingEntitlement();
+window.addEventListener("storage",event=>{if(event.key==="pulsedeck_onedock_token")void checkRecordingEntitlement()});
 
 async function libraryRequest(path){
  const token=localStorage.getItem("pulsedeck_onedock_token");if(!token)throw Error("Connect OneDock to access your music library.");
