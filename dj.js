@@ -755,9 +755,9 @@ $("load-playlist").addEventListener("click",async()=>{
   const items=Array.isArray(playlist.items)?playlist.items:Array.isArray(playlist.tracks)?playlist.tracks:[];
   const tracks=items.filter(item=>item.available!==false).map(normaliseLibraryTrack).filter(Boolean);
   if(!tracks.length){status.textContent="This playlist has no available Drive audio tracks to load.";say(status.textContent);return;}
-  tracks.forEach(addCrateTrack);load("a",tracks[0],false);if(tracks[1])load("b",tracks[1],false);
-  status.textContent=tracks.length+" playlist tracks added. "+tracks[0].name+" loaded on Deck A."+(tracks[1]?" "+tracks[1].name+" loaded on Deck B.":"");
-  say("Loaded playlist "+(playlist.name||"")+" onto the decks. "+tracks.length+" available tracks added to My Mix.");
+  const before=crate.length;tracks.forEach(addCrateTrack);const added=crate.length-before;renderCrate();
+  status.textContent=added+" playlist tracks added to My Mix.";
+  say("Added playlist "+(playlist.name||"")+" to My Mix. "+added+" new tracks are ready to queue or load.");
  }catch(error){status.textContent="Could not load playlist: "+error.message;say(status.textContent);}
  finally{button.disabled=false;}
 });
