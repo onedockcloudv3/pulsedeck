@@ -31,40 +31,6 @@
     <button id="pd-modal-create" type="button" style="display:block;width:100%;padding:13px;border:1px solid #40546a;border-radius:10px;background:#1a2a3b;color:#f4f8fc;font-weight:700;cursor:pointer">Create a OneDock account</button>
     <p style="font-size:12px;color:#90a5b7;margin:16px 0 0">You'll be securely redirected to OneDock to authenticate and approve Pulsedeck music access.</p>
   </dialog>
-  <section class="dj-sources" aria-label="Load songs">
-    <article class="dj-source dj-source-computer" id="dj-computer-drop">
-      <div class="dj-source-ico" aria-hidden="true">⌂</div>
-      <div class="dj-source-copy">
-        <h2>Load from this computer</h2>
-        <p>Drop MP3, WAV, FLAC or M4A here, or browse files or a whole folder.</p>
-      </div>
-      <label class="dj-load-all">Browse files<input id="library-files" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.opus" multiple></label>
-      <label class="dj-load-all">Browse folder<input id="library-folder" type="file" webkitdirectory multiple></label>
-    </article>
-    <article class="dj-source dj-source-drive">
-      <div class="dj-source-top">
-        <div class="dj-source-ico cloud" aria-hidden="true">☁</div>
-        <div class="dj-source-copy">
-          <h2>Music library</h2>
-          <p>Choose from My Music or Flow Music, then add to My Mix.</p>
-        </div>
-        <button id="refresh-library" type="button">Refresh</button>
-      </div>
-      <div class="dj-library-tabs" role="group" aria-label="Choose a music library"><button type="button" data-library="music" aria-pressed="true">My Music</button><button type="button" data-library="flow" aria-pressed="false">Flow Music</button></div>
-      <label class="dj-drive-search"><span id="library-search-label">Search My Music</span><input id="library-search" type="search" placeholder="Track or artist"></label>
-      <div class="dj-drive-tools" id="my-music-tools">
-        <label>Playlist<select id="onedock-playlist"><option value="">Choose a playlist</option></select></label>
-        <button id="load-playlist" type="button">Add playlist</button>
-        <button id="add-music-folder" type="button">Add folder to My Music</button>
-        <input id="music-folder" type="file" webkitdirectory multiple hidden>
-      </div>
-      <p id="drive-load-hint" class="dj-drive-hint" hidden></p>
-      <div class="dj-batch-bar"><label><input id="select-all-tracks" type="checkbox"> Select all</label><button id="add-selected-tracks" type="button" disabled>Add selected to My Mix</button></div>
-      <div id="onedock-tracks" class="onedock-tracks"></div>
-    </article>
-  </section>
-  <p id="library-status" class="dj-library-status" role="status">Connecting to your Pulsedeck library…</p>
-  <p class="dj-source-count"><span id="library-count">0 tracks in My Mix</span></p>
 
   <section class="dj-deck-mode" aria-label="Deck layout"><div><strong>DECK SETUP</strong><span>Choose your mixing layout</span></div><div class="dj-deck-mode-toggle" role="group" aria-label="Number of decks"><button type="button" id="deck-mode-2" aria-pressed="false">2 Decks <small>Standard</small></button><button type="button" id="deck-mode-4" aria-pressed="true">4 Decks <small>Premium</small></button></div></section>
   <section class="dj-stage" aria-label="Decks and Automix">
@@ -164,11 +130,45 @@
     </article>
   </section>
 
-  <section class="dj-playlist" aria-label="My Mix">
-    <div class="crate-head"><div><p class="dj-eyebrow">YOUR SESSION</p><h2>My Mix</h2><p>Computer, My Music and Flow Music in one list. A or B loads that deck.</p></div><div class="crate-filters"><button type="button" data-crate-filter="all" class="on">All</button><button type="button" data-crate-filter="computer">Computer</button><button type="button" data-crate-filter="drive">My Music</button><button type="button" data-crate-filter="flow">Flow Music</button></div></div>
-    <div id="crate-empty" class="crate-empty">My Mix is empty. Drop files above or add tracks from My Music or Flow Music.</div>
-    <div id="crate-list" class="crate-list" aria-live="polite"></div>
+  <section class="dj-library-workspace" aria-label="Music sources and current mix">
+    <article class="dj-library-panel dj-music-browser" aria-label="Browse music">
+      <div class="dj-library-heading">
+        <div><p class="dj-eyebrow">MUSIC SOURCES</p><h2>Browse music</h2><p>Explore OneDock Music, add tracks from Flow Music, or import audio from your computer.</p></div>
+        <button id="refresh-library" type="button">↻ Refresh</button>
+      </div>
+      <div class="dj-library-tabs" role="group" aria-label="Choose a music source">
+        <button type="button" data-library="music" aria-pressed="true">☁ My Music</button>
+        <button type="button" data-library="flow" aria-pressed="false">♫ Flow Music</button>
+        <button type="button" id="import-music-trigger">＋ Import</button>
+      </div>
+      <div class="dj-library-import-actions">
+        <button type="button" id="import-folder-trigger">Import folder</button>
+        <span>Supported: MP3, WAV, M4A, AAC, OGG, FLAC and OPUS</span>
+      </div>
+      <input id="library-files" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.opus" multiple hidden>
+      <input id="library-folder" type="file" webkitdirectory multiple hidden>
+      <label class="dj-drive-search"><span id="library-search-label">Search My Music</span><input id="library-search" type="search" placeholder="Search tracks or artists"></label>
+      <div class="dj-drive-tools" id="my-music-tools">
+        <label>Playlist<select id="onedock-playlist"><option value="">Choose a playlist</option></select></label>
+        <button id="load-playlist" type="button">Add playlist</button>
+        <button id="add-music-folder" type="button">Upload folder to My Music</button>
+        <input id="music-folder" type="file" webkitdirectory multiple hidden>
+      </div>
+      <p id="drive-load-hint" class="dj-drive-hint" hidden></p>
+      <div class="dj-batch-bar"><label><input id="select-all-tracks" type="checkbox"> Select all</label><button id="add-selected-tracks" type="button" disabled>Add selected to My Mix</button></div>
+      <div id="onedock-tracks" class="onedock-tracks"></div>
+    </article>
+    <section class="dj-playlist" aria-label="My Mix">
+      <div class="crate-head">
+        <div><p class="dj-eyebrow">YOUR SESSION</p><h2>My Mix <span class="dj-mix-count" id="library-count">0 tracks</span></h2><p>Tracks collected for this mixing session.</p></div>
+        <div class="dj-mix-actions"><button type="button" id="clear-mix">Clear All</button><button type="button" id="add-all-queue">＋ Add All to Up Next</button></div>
+      </div>
+      <div class="crate-filters"><button type="button" data-crate-filter="all" class="on">All</button><button type="button" data-crate-filter="computer">Computer</button><button type="button" data-crate-filter="drive">My Music</button><button type="button" data-crate-filter="flow">Flow Music</button></div>
+      <div id="crate-empty" class="crate-empty">Your mix is empty. Browse My Music or Flow Music, or import tracks from your computer.</div>
+      <div id="crate-list" class="crate-list" aria-live="polite"></div>
+    </section>
   </section>
+  <p id="library-status" class="dj-library-status" role="status">Connecting to your Pulsedeck library…</p>
 
   <details class="dj-more">
     <summary>Effects, headphones and MIDI</summary>
