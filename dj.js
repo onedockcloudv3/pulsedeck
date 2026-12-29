@@ -663,7 +663,7 @@ function initPremiumThemes(){
   if(!pulsedeckRecordingEntitled){$("pd-theme-lock").hidden=false;say("Premium Themes require an active OneDock Premium subscription.");return}
   applyStudioTheme(button.dataset.pdTheme);
  }));
- for(const id of ["pd-deck-a-colour","pd-deck-b-colour","pd-accent-colour"]){$(id)?.addEventListener("input",()=>{if(pulsedeckRecordingEntitled)applyStudioTheme("custom")})}
+ try{const saved=JSON.parse(localStorage.getItem("pulsedeck_custom_colours")||"{}");for(const [id,key] of [["pd-deck-a-colour","a"],["pd-deck-b-colour","b"],["pd-accent-colour","accent"]])if(saved[key]&&$(id))$(id).value=saved[key]}catch{} for(const id of ["pd-deck-a-colour","pd-deck-b-colour","pd-accent-colour"]){$(id)?.addEventListener("input",()=>{if(pulsedeckRecordingEntitled){try{localStorage.setItem("pulsedeck_custom_colours",JSON.stringify({a:$("pd-deck-a-colour").value,b:$("pd-deck-b-colour").value,accent:$("pd-accent-colour").value}))}catch{}applyStudioTheme("custom")}})}
  applyPremiumThemeAccess(pulsedeckRecordingEntitled);
 }
 
