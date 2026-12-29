@@ -288,8 +288,8 @@ function wireDeck(id){
  d().audio.addEventListener("timeupdate",()=>{const a=d().audio;if(a.duration){const p=a.currentTime/a.duration*100;$("seek-"+id).value=p;$("elapsed-"+id).textContent=fmt(a.currentTime);$("progress-"+id).style.width=p+"%"}if(d().loop&&d().loopEnd&&a.currentTime>=d().loopEnd)a.currentTime=d().loopStart});
  d().audio.addEventListener("ended",()=>{$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing")});
 }
-function sample(kind){ensureAudio();audioContext.resume();const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.connect(gain);gain.connect(master);const presets={kick:[75,"sine",.22],clap:[190,"triangle",.12],hat:[7000,"square",.045],sweep:[420,"sawtooth",.4]};const [freq,wave,duration]=presets[kind];osc.type=wave;osc.frequency.setValueAtTime(freq,now);if(kind==="kick")osc.frequency.exponentialRampToValueAtTime(35,now+duration);if(kind==="sweep")osc.frequency.exponentialRampToValueAtTime(2200,now+duration);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==="hat"?.12:.6,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.start(now);osc.stop(now+duration+.02)}
-function setFx(kind,id){
+function sample(kind){if(!pulsedeckRecordingEntitled){say("Performance Pads require Pulsedeck Premium.");return}ensureAudio();audioContext.resume();const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.connect(gain);gain.connect(master);const presets={kick:[75,"sine",.22],clap:[190,"triangle",.12],hat:[7000,"square",.045],sweep:[420,"sawtooth",.4]};const [freq,wave,duration]=presets[kind];osc.type=wave;osc.frequency.setValueAtTime(freq,now);if(kind==="kick")osc.frequency.exponentialRampToValueAtTime(35,now+duration);if(kind==="sweep")osc.frequency.exponentialRampToValueAtTime(2200,now+duration);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==="hat"?.12:.6,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.start(now);osc.stop(now+duration+.02)}
+function setFx(kind,id){if(!pulsedeckRecordingEntitled){say("Performance effects require Pulsedeck Premium.");return}
  ensureAudio();
  const deck=decks[id];if(!deck)return;
  const buttons=[...document.querySelectorAll('[data-fx-deck="'+id+'"]')];
@@ -615,7 +615,7 @@ async function checkRecordingEntitlement(){
    if(saveFile)saveFile.disabled=true;if(saveDrive)saveDrive.disabled=true;
    if(lock){lock.hidden=false;lock.textContent="Premium · Connect OneDock to check recording access."}
    if(upgrade)upgrade.hidden=false;
-   applyPremiumThemeAccess(false);
+   applyPremiumThemeAccess(false);applyHeadphonePremiumAccess(false);applyPerformancePadAccess(false);
    return false;
   }
   if(tier&&!pulsedeckEntitlementKnown)tier.textContent="CHECKING…";
@@ -637,12 +637,14 @@ async function checkRecordingEntitlement(){
   if(saveDrive)saveDrive.disabled=!pulsedeckRecordingEntitled||!lastRecording;
   if(lock){lock.hidden=pulsedeckRecordingEntitled;lock.textContent=pulsedeckRecordingEntitled?"":"Premium · Unlock recording and save your DJ mixes with Pulsedeck Premium."}
   if(upgrade)upgrade.hidden=pulsedeckRecordingEntitled;
-  if(pulsedeckEntitlementKnown)applyPremiumThemeAccess(pulsedeckRecordingEntitled);applyHeadphonePremiumAccess(pulsedeckRecordingEntitled);
+  if(pulsedeckEntitlementKnown)applyPremiumThemeAccess(pulsedeckRecordingEntitled);applyHeadphonePremiumAccess(pulsedeckRecordingEntitled);applyPerformancePadAccess(pulsedeckRecordingEntitled);
   return pulsedeckRecordingEntitled;
  })();
  try{return await pulsedeckEntitlementCheck}finally{pulsedeckEntitlementCheck=null}
 }
 
+function applyPerformancePadAccess(allowed){document.querySelectorAll("[data-pd-premium-pad]").forEach(control=>{control.disabled=!allowed});const note=$("pd-performance-pad-note"),status=$("pd-performance-pad-status");if(note)note.hidden=allowed;if(status)status.textContent=allowed?"PADS UNLOCKED":"PREMIUM ACCESS REQUIRED"}
+document.querySelectorAll("[data-sample]").forEach(button=>button.addEventListener("click",()=>sample(button.dataset.sample)));
 function applyHeadphonePremiumAccess(allowed){for(const id of ["pd-cue-volume","pd-cue-mix","headphone-a","headphone-b"])if($(id))$(id).disabled=!allowed;const note=$("pd-cue-premium-note");if(note)note.hidden=allowed}
 function applyPremiumThemeAccess(allowed){
  const panel=$("pd-premium-themes");if(!panel)return;
