@@ -787,6 +787,8 @@ $("clear-session")?.addEventListener("click",()=>{
  $("automix").disabled=false;$("automix").textContent="▶ Start AutoMix";$("mix-in-now").disabled=true;hideAutoMixProgress();
  say("Both decks cleared. Your imported tracks and Up Next queue are preserved.");
 });
+ document.querySelectorAll("[data-library]").forEach(button=>button.addEventListener("click",()=>{
+  librarySource=button.dataset.library;
  document.querySelectorAll("[data-library]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
  $("library-search-label").textContent=librarySource==="flow"?"Search Flow Music":"Search My Music";
  $("my-music-tools").hidden=librarySource==="flow";
