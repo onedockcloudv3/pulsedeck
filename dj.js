@@ -202,6 +202,19 @@ $("automix-apply-suggestion")?.addEventListener("click",()=>{
  say("Applied suggested "+$("automix-suggest-mode").textContent+" with a "+$("automix-suggest-duration").textContent+" blend.");
 });
 
+function restoreAutoMixTempo(id,durationMs=6000){
+ const deck=decks[id],slider=$("pitch-"+id);if(!deck||!slider)return;
+ const from=Number(slider.value)||1,to=Number(deck.autoMixRestoreRate)||1;
+ deck.autoMixRestoreRate=null;
+ if(Math.abs(from-to)<.001){slider.value=String(to);setPitch(id);return}
+ const started=performance.now(),duration=Math.max(1000,durationMs);
+ const timer=setInterval(()=>{
+  const p=Math.min(1,(performance.now()-started)/duration),eased=p*p*(3-2*p);
+  const value=from+(to-from)*eased;
+  slider.value=value.toFixed(4);setPitch(id);
+  if(p>=1){clearInterval(timer);slider.value=String(to);setPitch(id)}
+ },50);
+}
 function beatSync(id){
  const other=id==="a"?"b":"a",source=decks[other],target=decks[id],sourceBpm=deckBpm(other),targetBpm=deckBpm(id);
  if(!source?.track||!target?.track||!sourceBpm||!targetBpm){say("Load both decks and detect or enter a BPM for each before synchronising.");return}
@@ -384,7 +397,7 @@ async function armNextAutoMix(activeId,queuedId,button){
    const activeBpm=await detectBpmForSmartMix(activeId);
    const queuedBpm=await detectBpmForSmartMix(queuedId);
    const ratio=activeBpm/queuedBpm;
-   if(ratio>=.8&&ratio<=1.2)beatSync(queuedId);
+   if(ratio>=.8&&ratio<=1.2){queued.autoMixRestoreRate=Number($("pitch-"+queuedId).value)||1;beatSync(queuedId);}
    else say("Next track queued. BPMs differ beyond the pitch-match range; using a standard crossfade.");
   }catch(error){say("Next track queued; BPM matching unavailable, using a standard crossfade.");}
  }
@@ -473,6 +486,7 @@ async function startMixTransition(fromId,toId,duration,style,button){
    clearInterval(autoMixFadeTimer);autoMixFadeTimer=null;
    from.audio.pause();resetTone(from);resetTone(to);$("play-"+fromId).textContent="▶ Play";$("disc-"+fromId).classList.remove("playing");
    autoMixActiveDeck=toId;
+   restoreAutoMixTempo(toId);
    $("mix-in-now").disabled=!autoMixContinuous;
    const justFinished=from.track;
    const next=nextCrateTrackAfter(to.track,justFinished);
@@ -547,6 +561,7 @@ $("automix").addEventListener("click",async()=>{
    const bpmB=await detectBpmForSmartMix("b");
    const rate=bpmA/bpmB;
    if(rate>=.8&&rate<=1.2){
+    b.autoMixRestoreRate=Number($("pitch-b").value)||1;
     beatSync("b");
     say("Deck A is playing. Detected "+bpmA.toFixed(1)+" BPM and "+bpmB.toFixed(1)+" BPM. Deck B matched and queued for the transition.");
    }else{
