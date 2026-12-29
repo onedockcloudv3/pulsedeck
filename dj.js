@@ -607,6 +607,7 @@ async function checkRecordingEntitlement(){
   if(saveFile)saveFile.disabled=true;if(saveDrive)saveDrive.disabled=true;
   if(lock){lock.hidden=false;lock.textContent="Premium · Connect OneDock to check recording access."}
   if(upgrade)upgrade.hidden=false;
+  applyPremiumThemeAccess(false);
   return false;
  }
  if(record){record.disabled=true;record.textContent="Checking Premium…"}
@@ -621,8 +622,51 @@ async function checkRecordingEntitlement(){
  if(saveDrive)saveDrive.disabled=!pulsedeckRecordingEntitled||!lastRecording;
  if(lock){lock.hidden=pulsedeckRecordingEntitled;lock.textContent=pulsedeckRecordingEntitled?"":"Premium · Unlock recording and save your DJ mixes with Pulsedeck Premium."}
  if(upgrade)upgrade.hidden=pulsedeckRecordingEntitled;
+ applyPremiumThemeAccess(pulsedeckRecordingEntitled);
  return pulsedeckRecordingEntitled;
 }
+
+function applyPremiumThemeAccess(allowed){
+ const panel=$("pd-premium-themes");if(!panel)return;
+ const access=$("pd-theme-access"),lock=$("pd-theme-lock"),custom=$("pd-custom-colours");
+ if(access)access.textContent=allowed?"PREMIUM UNLOCKED":"PREMIUM FEATURE";
+ if(lock)lock.hidden=allowed;
+ panel.classList.toggle("is-locked",!allowed);
+ if(!allowed){applyStudioTheme("standard");return}
+ const saved=localStorage.getItem("pulsedeck_premium_theme")||"standard";
+ applyStudioTheme(saved);
+}
+function applyStudioTheme(theme){
+ const allowed=pulsedeckRecordingEntitled;
+ const selected=allowed?theme:"standard";
+ const valid=["standard","neon","midnight","club","custom"];
+ const name=valid.includes(selected)?selected:"standard";
+ document.body.dataset.pdStudioTheme=name;
+ const custom=$("pd-custom-colours");if(custom)custom.hidden=name!=="custom"||!allowed;
+ document.querySelectorAll(".pd-theme-choice").forEach(button=>{
+  const active=button.dataset.pdTheme===name;
+  button.classList.toggle("active",active);
+  button.setAttribute("aria-pressed",String(active));
+  button.classList.toggle("locked",!allowed);
+ });
+ if(name==="custom"&&allowed){
+  const root=document.documentElement;
+  const a=$("pd-deck-a-colour")?.value||"#16d5e8",b=$("pd-deck-b-colour")?.value||"#a855f7",accent=$("pd-accent-colour")?.value||a;
+  root.style.setProperty("--pd-deck-a",a);root.style.setProperty("--pd-deck-b",b);root.style.setProperty("--pd-theme-accent",accent);
+ }else{
+  document.documentElement.style.removeProperty("--pd-deck-a");document.documentElement.style.removeProperty("--pd-deck-b");document.documentElement.style.removeProperty("--pd-theme-accent");
+ }
+ if(allowed)try{localStorage.setItem("pulsedeck_premium_theme",name)}catch{}
+}
+function initPremiumThemes(){
+ document.querySelectorAll(".pd-theme-choice").forEach(button=>button.addEventListener("click",()=>{
+  if(!pulsedeckRecordingEntitled){$("pd-theme-lock").hidden=false;say("Premium Themes require an active OneDock Premium subscription.");return}
+  applyStudioTheme(button.dataset.pdTheme);
+ }));
+ for(const id of ["pd-deck-a-colour","pd-deck-b-colour","pd-accent-colour"]){$(id)?.addEventListener("input",()=>{if(pulsedeckRecordingEntitled)applyStudioTheme("custom")})}
+ applyPremiumThemeAccess(pulsedeckRecordingEntitled);
+}
+
 function updateRecordingTimer(){
  const elapsed=recordingStartedAt?Math.floor((Date.now()-recordingStartedAt)/1000):0;
  const timer=$("recording-timer");
@@ -636,6 +680,9 @@ async function downloadLastRecording(){
  setTimeout(()=>URL.revokeObjectURL(url),60000);
  say("Mix downloaded as "+lastRecording.name);
 }
+initPremiumThemes();
+checkRecordingEntitlement();
+window.addEventListener("storage",event=>{if(event.key==="pulsedeck_onedock_token")checkRecordingEntitlement()});
 $("save-mix-file").addEventListener("click",downloadLastRecording);
 $("save-mix-drive").addEventListener("click",async()=>{if(!await checkRecordingEntitlement()){say("Saving mixes requires active OneDock Premium.");return}if(!lastRecording){say("Record and stop a mix first.");return}const button=$("save-mix-drive");button.disabled=true;button.textContent="Saving to Drive…";try{const saved=await uploadResumable(lastRecording,crypto.randomUUID(),null,(loaded,total)=>{button.textContent="Saving "+Math.floor(loaded/Math.max(1,total)*100)+"%";});if(saved?.skipped){say(saved.reason||"Skipped: this song is already in My Music or Flow.");button.textContent="Save to Drive";return;}say("Mix saved to the root of OneDock Drive: "+lastRecording.name);button.textContent="✓ Saved to Drive";}catch(error){say("Could not save mix to Drive: "+error.message);button.textContent="Save to Drive";}finally{button.disabled=false;}});
 $("record-mix").addEventListener("click",async()=>{
