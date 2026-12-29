@@ -14,7 +14,7 @@ const $=id=>document.getElementById(id);
 const message=$("dj-message"),crate=[],decks={},upNext=[],playedTrackIds=new Set();
 const sourceOf=track=>track.file?"computer":track.source==="flow"?"flow":"drive";
 const sourceNames={computer:"COMPUTER",drive:"MY MUSIC",flow:"FLOW"};
-let audioContext,master,recordDestination,recorder,recorded=[],autoMixTimer=null,autoMixFadeTimer=null,autoMixContinuous=false,autoMixMode="smart",autoMixDuration=30,autoMixStyle="equal",autoMixActiveDeck="a",autoMixShuffle=false,cueBus,cueStream,cueAudio,lastRecording=null,recordingStartedAt=0,recordingClock=null,midiAccess=null,headphoneSinkId="default";
+let audioContext,master,recordDestination,recorder,recorded=[],autoMixTimer=null,autoMixFadeTimer=null,autoMixContinuous=false,autoMixMode="smart",autoMixDuration=30,autoMixStyle="equal",autoMixActiveDeck="a",autoMixShuffle=false,cueBus,cueStream,cueAudio,cueMasterGain,lastRecording=null,recordingStartedAt=0,recordingClock=null,midiAccess=null,headphoneSinkId="default";
 const bpmAnalysisJobs={a:0,b:0};
 const say=text=>{message.textContent=text};
 const fmt=value=>{if(!Number.isFinite(value))return"0:00";const n=Math.max(0,Math.floor(value));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")};
@@ -30,7 +30,7 @@ function ensureAudio(){
  master=audioContext.createGain();master.gain.value=.9;
  const compressor=audioContext.createDynamicsCompressor();compressor.threshold.value=-8;compressor.knee.value=10;compressor.ratio.value=4;compressor.attack.value=.004;compressor.release.value=.18;
  master.connect(compressor);compressor.connect(audioContext.destination);
- recordDestination=audioContext.createMediaStreamDestination();compressor.connect(recordDestination);cueBus=audioContext.createGain();cueBus.gain.value=1;cueStream=audioContext.createMediaStreamDestination();cueBus.connect(cueStream);cueAudio=document.createElement("audio");cueAudio.autoplay=true;cueAudio.srcObject=cueStream.stream;cueAudio.setAttribute("aria-label","Headphone cue monitor");cueAudio.style.display="none";document.body.append(cueAudio);
+ recordDestination=audioContext.createMediaStreamDestination();compressor.connect(recordDestination);cueBus=audioContext.createGain();cueBus.gain.value=.8;cueMasterGain=audioContext.createGain();cueMasterGain.gain.value=0;cueMasterGain.connect(cueBus);compressor.connect(cueMasterGain);cueStream=audioContext.createMediaStreamDestination();cueBus.connect(cueStream);cueAudio=document.createElement("audio");cueAudio.autoplay=true;cueAudio.srcObject=cueStream.stream;cueAudio.setAttribute("aria-label","Headphone cue monitor");cueAudio.style.display="none";document.body.append(cueAudio);
  for(const id of ["a","b","c","d"]){
   const audio=$("audio-"+id),source=audioContext.createMediaElementSource(audio),gain=audioContext.createGain();
   const low=audioContext.createBiquadFilter();low.type="lowshelf";low.frequency.value=180;
@@ -321,6 +321,9 @@ function toggleKeylock(id){const d=decks[id];if(!d)return;d.keylock=!d.keylock;d
 ensureAudio();
 for(const id of ["a","b","c","d"]){wireDeck(id);drawWave(id)}
 $("crossfader").addEventListener("input",updateCross);
+const cueVolume=$("pd-cue-volume"),cueMix=$("pd-cue-mix");
+function updateCueControls(){if(!audioContext)return;if(cueVolume)cueBus.gain.setTargetAtTime(Number(cueVolume.value)/100,audioContext.currentTime,.02);if(cueMix)cueMasterGain.gain.setTargetAtTime(Number(cueMix.value)/100,audioContext.currentTime,.02);if($("pd-cue-volume-value"))$("pd-cue-volume-value").textContent=(cueVolume?.value||80)+"%";if($("pd-cue-mix-value"))$("pd-cue-mix-value").textContent=(cueMix?.value||0)+"%"}
+cueVolume?.addEventListener("input",updateCueControls);cueMix?.addEventListener("input",updateCueControls);updateCueControls();
 $("channel-a").addEventListener("input",e=>{ensureAudio();decks.a.channel.gain.value=Number(e.target.value)});
 $("channel-b").addEventListener("input",e=>{ensureAudio();decks.b.channel.gain.value=Number(e.target.value)});for(const id of ["c","d"])$("channel-"+id).addEventListener("input",e=>{ensureAudio();decks[id].channel.gain.value=Number(e.target.value)});
 $("stop-all").addEventListener("click",()=>{for(const id of ["a","b"]){if(decks[id]){decks[id].audio.pause();$("play-"+id).disabled=!decks[id].track;$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing")}}stopAutoMixTimers();$("automix").disabled=false;$("automix").textContent="▶ Start AutoMix";$("mix-in-now").disabled=true;hideAutoMixProgress();say("Both decks stopped.")});
@@ -634,12 +637,13 @@ async function checkRecordingEntitlement(){
   if(saveDrive)saveDrive.disabled=!pulsedeckRecordingEntitled||!lastRecording;
   if(lock){lock.hidden=pulsedeckRecordingEntitled;lock.textContent=pulsedeckRecordingEntitled?"":"Premium · Unlock recording and save your DJ mixes with Pulsedeck Premium."}
   if(upgrade)upgrade.hidden=pulsedeckRecordingEntitled;
-  if(pulsedeckEntitlementKnown)applyPremiumThemeAccess(pulsedeckRecordingEntitled);
+  if(pulsedeckEntitlementKnown)applyPremiumThemeAccess(pulsedeckRecordingEntitled);applyHeadphonePremiumAccess(pulsedeckRecordingEntitled);
   return pulsedeckRecordingEntitled;
  })();
  try{return await pulsedeckEntitlementCheck}finally{pulsedeckEntitlementCheck=null}
 }
 
+function applyHeadphonePremiumAccess(allowed){for(const id of ["pd-cue-volume","pd-cue-mix"])if($(id))$(id).disabled=!allowed;const note=$("pd-cue-premium-note");if(note)note.hidden=allowed}
 function applyPremiumThemeAccess(allowed){
  const panel=$("pd-premium-themes");if(!panel)return;
  const access=$("pd-theme-access"),lock=$("pd-theme-lock"),custom=$("pd-custom-colours");
