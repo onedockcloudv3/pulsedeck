@@ -485,7 +485,7 @@ async function startMixTransition(fromId,toId,duration,style,button){
     autoMixContinuous=false;
     if(autoMixTimer){clearInterval(autoMixTimer);autoMixTimer=null}
     button.disabled=false;button.textContent="▶ Start AutoMix";hideAutoMixProgress();
-    say(next?"AutoMix finished.":"AutoMix reached the end of My Mix. Add more tracks to continue.");
+    say(next?"AutoMix finished.":"AutoMix reached the end of Up Next. Add more tracks to continue.");
    }
   }
  },100);
@@ -513,25 +513,23 @@ $("automix").addEventListener("click",async()=>{
  try{
   ensureAudio();
   const loadedIds=[a.track?.id,b.track?.id].filter(Boolean);
-  // With no explicit queue, seed it from My Mix in its displayed order.
-  if(!upNext.length)for(const item of crate){const track=item.track;if(track?.id&&!loadedIds.includes(track.id)&&!playedTrackIds.has(track.id))upNext.push(track)}
   const takeNextForDeck=excluded=>{
    while(upNext.length){
     const candidate=upNext[0];
     if(!candidate?.id||excluded.includes(candidate.id)||playedTrackIds.has(candidate.id)){upNext.shift();continue}
     upNext.shift();renderUpNext();renderCrate();return candidate;
    }
-   return crate.map(item=>item.track).find(track=>track?.id&&!excluded.includes(track.id)&&!playedTrackIds.has(track.id))||null;
+   return null;
   };
   if(!a.track){
    const first=takeNextForDeck(loadedIds);
-   if(!first)throw Error("Add at least two tracks to My Mix or Up Next before starting AutoMix.");
+   if(!first)throw Error("Load two tracks or add tracks to Up Next before starting AutoMix.");
    if(!await load("a",first,false))throw Error("The first track could not be loaded on Deck A. Check its OneDock stream and try again.");
    loadedIds.push(first.id);
   }
   if(!b.track){
    const second=takeNextForDeck(loadedIds);
-   if(!second)throw Error("Deck B needs a different next track. Add another track to My Mix or Up Next.");
+   if(!second)throw Error("Deck B needs a different next track. Add another track to Up Next.");
    if(!await load("b",second,false))throw Error("The next track could not be loaded on Deck B. Check its OneDock stream and try again.");
    loadedIds.push(second.id);
   }
@@ -814,7 +812,7 @@ $("library-folder").addEventListener("change",event=>{
  const files=[...event.target.files].filter(file=>musicFile.test(file.name)&&!file.name.startsWith("._"));event.target.value="";
  if(!files.length){say("That folder has no supported audio files.");return}
  const before=crate.length;files.forEach(addCrate);const added=crate.length-before;renderCrate();
- say(added+" file(s) imported to My Mix. Queue or load them when you are ready.");
+ say(added+" file(s) imported to My Music. Add them to Up Next when ready.");
 });
 $("load-playlist").addEventListener("click",async()=>{
  const id=$("onedock-playlist").value;if(!id){$("library-status").textContent="Choose a playlist first.";return;}
@@ -825,8 +823,8 @@ $("load-playlist").addEventListener("click",async()=>{
   const tracks=items.filter(item=>item.available!==false).map(normaliseLibraryTrack).filter(Boolean);
   if(!tracks.length){status.textContent="This playlist has no available Drive audio tracks to load.";say(status.textContent);return;}
   const before=crate.length;tracks.forEach(addCrateTrack);const added=crate.length-before;renderCrate();
-  status.textContent=added+" playlist tracks added to My Mix.";
-  say("Added playlist "+(playlist.name||"")+" to My Mix. "+added+" new tracks are ready to queue or load.");
+  status.textContent=added+" playlist tracks added to Up Next.";
+  say("Added playlist "+(playlist.name||"")+" to Up Next. "+added+" new tracks queued.");
  }catch(error){status.textContent="Could not load playlist: "+error.message;say(status.textContent);}
  finally{button.disabled=false;}
 });
@@ -1007,7 +1005,7 @@ async function restoreDjMix(){
  for(const [control,value] of [["crossfader",saved.crossfader],["channel-a",saved.channelA],["channel-b",saved.channelB],["channel-c",saved.channelC],["channel-d",saved.channelD],["automix-duration",saved.automixDuration],["automix-mode",saved.automixMode],["automix-energy",saved.automixEnergy],["automix-style",saved.automixStyle]])if(value!==undefined&&$(control))$(control).value=value;
  ensureAudio();updateCross();for(const id of ["a","b","c","d"])decks[id].channel.gain.value=Number(saved["channel"+id.toUpperCase()]??1);
  renderCrate();
- say("Your previous My Mix has been restored. Tracks are loaded paused and ready to play.");
+ say("Your previous session has been restored. Imported tracks and decks are ready; playback remains paused.");
 }
 async function initDjWorkspacePersistence(){
  applyDeckMode();
