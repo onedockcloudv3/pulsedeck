@@ -515,3 +515,6 @@ body.pd-light .pd-device-panel select{background:#fff;color:#172033}
  .pd-device-actions{width:100%}
  .pd-device-actions select,.pd-device-actions button{flex:1;min-width:0}
 }
+
+/* Pulsedeck is a two-deck interface: keep legacy C/D engine nodes hidden. */
+.dj-deck[data-deck="c"],.dj-deck[data-deck="d"],.mixer-channel:has(#channel-c),.mixer-channel:has(#channel-d){display:none!important}
