@@ -696,3 +696,9 @@ body.pd-fullscreen-active .pd-sidebar,body.pd-fullscreen-active .pd-sidebar-togg
 .dj-batch-bar button{border:1px solid var(--dj-line);border-radius:8px;padding:8px 11px;background:var(--dj-panel2);color:var(--dj-text);font-size:.72rem;font-weight:750;cursor:pointer}
 .dj-batch-bar #add-all-library-tracks{background:var(--dj-blue);border-color:var(--dj-blue);color:#fff}
 .onedock-track-row button:disabled{opacity:.55;cursor:not-allowed}
+
+
+/* The My Mix column has been removed; let the music browser use the full workspace width. */
+.dj-library-workspace{grid-template-columns:minmax(0,1fr)!important;width:100%;max-width:none}
+.dj-library-workspace>.dj-library-panel{grid-column:1/-1;width:100%;min-width:0}
+.dj-music-browser .onedock-tracks{max-height:520px}
