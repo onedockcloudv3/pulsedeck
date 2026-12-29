@@ -576,3 +576,66 @@ body.onedock-dj-page.pd-sidebar-hidden .pd-sidebar-toggle{left:10px}
 /* Fullscreen studio uses the entire viewport without the left navigation. */
 body.onedock-dj-page.pd-fullscreen-active{padding-left:0!important}
 body.pd-fullscreen-active .pd-sidebar,body.pd-fullscreen-active .pd-sidebar-toggle{display:none!important}
+
+
+/* AutoMix: compact horizontal controls and a full-width analysis strip. */
+.dj-automix-section .dj-automix{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) minmax(220px,auto) auto;
+  grid-template-rows:auto auto auto;
+  align-items:center;
+  gap:8px 12px;
+  padding:9px 12px;
+}
+.dj-automix-section .dj-automix-heading{grid-column:1;grid-row:1;white-space:nowrap}
+.dj-automix-section .dj-automix-options{grid-column:2;grid-row:1;display:flex;align-items:center;flex-wrap:nowrap;gap:8px;min-width:0}
+.dj-automix-section .dj-next-up{grid-column:3;grid-row:1;min-width:0}
+.dj-automix-section .dj-automix-actions{grid-column:4;grid-row:1;display:flex;align-items:center;flex-wrap:nowrap;gap:5px}
+.dj-automix-section .dj-automix-actions button{min-width:0;padding:7px 9px;font-size:.66rem}
+.dj-automix-section .automix-match{
+  grid-column:1/-1;
+  grid-row:2;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 18px;
+  padding:7px 10px;
+}
+.dj-automix-section .automix-bpm-pair,
+.dj-automix-section .automix-key-pair,
+.dj-automix-section .automix-advice{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:nowrap;
+  gap:8px;
+  min-width:0;
+  padding:0;
+  border:0;
+}
+.dj-automix-section .automix-advice{margin-left:auto}
+.dj-automix-section .automix-advice button{white-space:nowrap}
+.dj-automix-section .automix-progress{grid-column:1/-1;grid-row:3;width:100%}
+@media(max-width:1100px){
+  .dj-automix-section .dj-automix{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto auto}
+  .dj-automix-section .dj-next-up{grid-column:1/-1;grid-row:2}
+  .dj-automix-section .dj-automix-actions{grid-column:3;grid-row:1}
+  .dj-automix-section .automix-match{grid-row:3}
+  .dj-automix-section .dj-automix-progress{grid-row:4}
+}
+@media(max-width:680px){
+  .dj-automix-section .dj-automix{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:8px}
+  .dj-automix-section .dj-automix-heading,
+  .dj-automix-section .dj-automix-options,
+  .dj-automix-section .dj-next-up,
+  .dj-automix-section .dj-automix-actions,
+  .dj-automix-section .automix-match,
+  .dj-automix-section .automix-progress{grid-column:1;grid-row:auto}
+  .dj-automix-section .dj-automix-options{flex-wrap:wrap}
+  .dj-automix-section .automix-match{align-items:flex-start}
+  .dj-automix-section .automix-bpm-pair,
+  .dj-automix-section .automix-key-pair,
+  .dj-automix-section .automix-advice{flex-wrap:wrap;margin-left:0}
+  .dj-automix-section .dj-automix-actions{flex-wrap:wrap}
+}
