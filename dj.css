@@ -518,3 +518,29 @@ body.pd-light .pd-device-panel select{background:#fff;color:#172033}
 
 /* Pulsedeck is a two-deck interface: keep legacy C/D engine nodes hidden. */
 .dj-deck[data-deck="c"],.dj-deck[data-deck="d"],.mixer-channel:has(#channel-c),.mixer-channel:has(#channel-d){display:none!important}
+
+
+/* Compact AutoMix toolbar, positioned above the decks. Layout-only overrides. */
+.dj-automix-section{margin:0 0 12px;width:100%}
+.dj-automix{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(210px,1.15fr) auto;align-items:center;gap:10px;padding:10px 13px}
+.dj-automix-heading{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.dj-automix-heading .dj-featured{display:none}
+.dj-automix-heading strong{font-size:.95rem}
+.dj-automix>p{display:none}
+.dj-automix-options{display:flex;align-items:center;gap:8px;min-width:0}
+.dj-automix-options label{display:flex;align-items:center;gap:6px;min-width:0;font-size:.66rem;white-space:nowrap}
+.dj-automix-options select{max-width:155px;min-width:0;padding:7px 25px 7px 8px;font-size:.72rem}
+.dj-next-up{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 9px;padding:7px 10px;min-width:0}
+.dj-next-up>small{font-size:.58rem}
+.dj-next-up>strong{font-size:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dj-next-up .automix-queue-picker{grid-column:1/-1;display:flex;align-items:center;gap:7px;font-size:.62rem}
+.dj-next-up .automix-queue-picker select{min-width:0;flex:1;padding:6px 8px;font-size:.7rem}
+.dj-automix-actions{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dj-automix-actions button{padding:8px 10px;font-size:.7rem}
+.dj-automix .automix-progress{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:8px 10px}
+.dj-automix .automix-progress[hidden]{display:none}
+.dj-automix .automix-progress-top{grid-column:1/-1}
+.dj-automix .automix-track{grid-column:1/-1}
+.dj-automix .automix-track-names{grid-column:1/-1;grid-template-columns:1fr 1fr}
+@media(max-width:1050px){.dj-automix{grid-template-columns:auto minmax(0,1fr) auto}.dj-next-up{grid-column:1/-1;grid-row:2}.dj-automix-actions{grid-column:3;grid-row:1}}
+@media(max-width:680px){.dj-automix{grid-template-columns:1fr;gap:8px}.dj-automix-options{flex-wrap:wrap}.dj-automix-options label{flex:1 1 130px}.dj-automix-options select{max-width:none;flex:1}.dj-next-up,.dj-automix-actions{grid-column:1;grid-row:auto}.dj-automix-actions button{flex:1}.dj-automix .automix-track-names{grid-template-columns:1fr}}
