@@ -182,7 +182,7 @@ function updateAutoMixMatch(){
  if(keyA)keyA.textContent=ka?.name||"—";if(keyB)keyB.textContent=kb?.name||"—";
  if(outA)outA.textContent=a>0?a.toFixed(1)+" BPM":"— BPM";
  if(outB)outB.textContent=b>0?b.toFixed(1)+" BPM":"— BPM";
- if(!(a>0&&b>0)){if(match)match.textContent="Load both tracks · analyse BPM";if(mode)mode.textContent="Awaiting BPM analysis";if(blend)blend.textContent="—";if(apply)apply.disabled=true;if(keyMatch)keyMatch.textContent="Analyse both tracks";return}
+ if(!(a>0&&b>0)){if(match)match.textContent="Load both tracks · analyse BPM for a tailored match";if(mode)mode.textContent="Standard equal-power crossfade · safe default";if(blend)blend.textContent="16 seconds";if(apply){apply.disabled=false;apply.dataset.mode="crossfade";apply.dataset.duration="16";}if(keyMatch)keyMatch.textContent="Analyse both tracks for harmonic guidance";return}
  const ratio=Math.max(a,b)/Math.min(a,b),direct=Math.abs(a-b)/Math.max(a,b);
  const halfDouble=Math.abs(a/2-b)/Math.max(a/2,b),doubleHalf=Math.abs(a-b/2)/Math.max(a,b/2);
  const best=Math.min(direct,halfDouble,doubleHalf);
@@ -197,11 +197,17 @@ function updateAutoMixMatch(){
  if(blend)blend.textContent=durationValue+" seconds";
  if(apply){apply.disabled=false;apply.dataset.mode=modeValue;apply.dataset.duration=durationValue}
 }
-$("automix-apply-suggestion")?.addEventListener("click",()=>{
+ $("automix-apply-suggestion")?.addEventListener("click",()=>{
  const button=$("automix-apply-suggestion");if(!button||button.disabled)return;
- $("automix-mode").value=button.dataset.mode;$("automix-duration").value=button.dataset.duration;
- autoMixMode=$("automix-mode").value;autoMixDuration=Number($("automix-duration").value);
+ const modeSelect=$("automix-mode"),durationSelect=$("automix-duration");
+ const suggestedMode=button.dataset.mode||"crossfade",suggestedDuration=button.dataset.duration||"16";
+ if(!modeSelect||!durationSelect){say("Could not apply the AutoMix suggestion: mix controls are unavailable.");return;}
+ modeSelect.value=suggestedMode;durationSelect.value=suggestedDuration;
+ autoMixMode=suggestedMode;autoMixDuration=Number(suggestedDuration);
+ modeSelect.dispatchEvent(new Event("change",{bubbles:true}));durationSelect.dispatchEvent(new Event("change",{bubbles:true}));
+ button.textContent="✓ Suggestion applied";
  say("Applied suggested "+$("automix-suggest-mode").textContent+" with a "+$("automix-suggest-duration").textContent+" blend.");
+ window.setTimeout(()=>{if(button.isConnected)button.textContent="Use suggestion"},1800);
 });
 
 function restoreAutoMixTempo(id,durationMs=6000){
