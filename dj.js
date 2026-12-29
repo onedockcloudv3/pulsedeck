@@ -423,7 +423,7 @@ async function startMixTransition(fromId,toId,duration,style,button){
  resetTone(from);resetTone(to);
  if(autoMixMode==="cut"){setMixCross(toId==="b"?0:1,style);from.audio.pause();from.audio.currentTime=Math.max(0,from.audio.duration-.05);setMixCross(toId==="b"?1:0,style);}
 
- autoMixFadeTimer=setInterval(()=>{
+ autoMixFadeTimer=setInterval(async()=>{
   count++;const progress=Math.min(1,count/steps);
   updateAutoMixProgress(fromId,toId,0,true,transitionStarted);
   const incoming=toId==="b"?progress:1-progress,outgoing=1-incoming;
