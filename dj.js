@@ -280,7 +280,7 @@ function setFx(kind){
 }
 document.querySelectorAll("[data-fx]").forEach(button=>button.addEventListener("click",()=>setFx(button.dataset.fx)));
 document.querySelectorAll("[data-sample]").forEach(button=>button.addEventListener("click",()=>sample(button.dataset.sample)));
-$("library-files").addEventListener("change",e=>{const selected=[...e.target.files];const files=selected.filter(file=>file.type.startsWith("audio/")||/\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|aiff|aif)$/i.test(file.name));if(!files.length){say("No supported audio files found. Choose MP3, WAV, M4A, AAC, OGG, FLAC or OPUS files.");e.target.value="";return;}const tracks=files.map(addCrate);if(tracks[0])load("a",tracks[0],false);if(tracks[1])load("b",tracks[1],false);if(tracks[2])load("c",tracks[2],false);if(tracks[3])load("d",tracks[3],false);say(files.length+" audio file(s) added to My Mix; up to four loaded across the decks.");e.target.value=""});
+$("library-files").addEventListener("change",e=>{const selected=[...e.target.files];const files=selected.filter(file=>file.type.startsWith("audio/")||/\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|aiff|aif)$/i.test(file.name));if(!files.length){say("No supported audio files found. Choose MP3, WAV, M4A, AAC, OGG, FLAC or OPUS files.");e.target.value="";return;}const before=crate.length;files.forEach(addCrate);const added=crate.length-before;renderCrate();say(added+" audio file(s) imported to My Mix. Queue or load them when you are ready.");e.target.value=""});
 $("keylock-a").addEventListener("click",()=>toggleKeylock("a"));
 $("keylock-b").addEventListener("click",()=>toggleKeylock("b"));$("keylock-c").addEventListener("click",()=>toggleKeylock("c"));$("keylock-d").addEventListener("click",()=>toggleKeylock("d"));
 function toggleKeylock(id){const d=decks[id];if(!d)return;d.keylock=!d.keylock;d.audio.preservesPitch=d.keylock;if("webkitPreservesPitch" in d.audio)d.audio.webkitPreservesPitch=d.keylock;if("mozPreservesPitch" in d.audio)d.audio.mozPreservesPitch=d.keylock;const button=$("keylock-"+id);button.classList.toggle("active",d.keylock);button.textContent=d.keylock?"KEYLOCK ON":"KEYLOCK OFF";button.setAttribute("aria-pressed",String(d.keylock));say("Deck "+id.toUpperCase()+" key lock "+(d.keylock?"enabled.":"disabled."))}
@@ -744,10 +744,8 @@ $("music-folder").addEventListener("change",event=>{const files=[...event.target
 $("library-folder").addEventListener("change",event=>{
  const files=[...event.target.files].filter(file=>musicFile.test(file.name)&&!file.name.startsWith("._"));event.target.value="";
  if(!files.length){say("That folder has no supported audio files.");return}
- const tracks=files.map(addCrate);
- if(tracks[0]&&!decks.a?.track)load("a",tracks[0],false);
- if(tracks[1]&&!decks.b?.track)load("b",tracks[1],false);if(tracks[2]&&!decks.c?.track)load("c",tracks[2],false);if(tracks[3]&&!decks.d?.track)load("d",tracks[3],false);
- say(files.length+" file(s) from that folder added to My Mix.");
+ const before=crate.length;files.forEach(addCrate);const added=crate.length-before;renderCrate();
+ say(added+" file(s) imported to My Mix. Queue or load them when you are ready.");
 });
 $("load-playlist").addEventListener("click",async()=>{
  const id=$("onedock-playlist").value;if(!id){$("library-status").textContent="Choose a playlist first.";return;}
