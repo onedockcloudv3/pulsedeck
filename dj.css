@@ -466,3 +466,52 @@ body.pd-light .pd-now-playing{border-color:#cbd5e1}
  .dj-deck-mode-toggle button{min-width:55px;font-size:.65rem}
  .pd-now-brand strong{display:none}
 }
+
+/* Layout correction: use the full available viewport and keep all four decks equal. */
+#dj-main.dj-shell{display:block;width:100%;max-width:none;min-width:0;margin:0;padding:16px 18px 28px}
+body.onedock-dj-page{overflow-x:hidden}
+.dj-stage:not(.mode-2){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.dj-stage:not(.mode-2)>.deck-a{grid-column:1;grid-row:1}
+.dj-stage:not(.mode-2)>.deck-b{grid-column:2;grid-row:1}
+.dj-stage:not(.mode-2)>.deck-c{grid-column:1;grid-row:2}
+.dj-stage:not(.mode-2)>.deck-d{grid-column:2;grid-row:2}
+.dj-stage:not(.mode-2)>.dj-center{display:contents}
+.dj-stage:not(.mode-2) .dj-mixer{grid-column:1/-1;grid-row:3;display:block;min-width:0}
+.dj-stage:not(.mode-2) .dj-mixer .mixer-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;padding:16px 3%}
+.dj-stage:not(.mode-2) .dj-mixer .mixer-channel{display:grid;justify-items:center}
+.dj-stage:not(.mode-2) .dj-mixer .mixer-channel input{writing-mode:horizontal-tb;appearance:auto;width:100%;height:auto;max-width:none}
+.dj-stage:not(.mode-2) .dj-mixer .crossfader{grid-column:auto}
+.dj-stage:not(.mode-2) .dj-upnext{grid-column:1/-1;grid-row:4}
+.dj-stage:not(.mode-2) .dj-automix-section{grid-column:1/-1;grid-row:5}
+.dj-stage.mode-2{grid-template-columns:minmax(0,1fr) 184px minmax(0,1fr)}
+.dj-stage.mode-2>.deck-a{grid-column:1;grid-row:1}
+.dj-stage.mode-2>.deck-b{grid-column:3;grid-row:1}
+.dj-stage.mode-2>.dj-center{display:contents}
+.dj-stage.mode-2 .dj-mixer{grid-column:2;grid-row:1}
+.dj-stage.mode-2 .dj-upnext{grid-column:1/-1;grid-row:2}
+.dj-stage.mode-2 .dj-automix-section{grid-column:1/-1;grid-row:3}
+.pd-device-panel{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px;border:1px solid var(--dj-line);border-radius:10px;background:#111c2c;color:var(--dj-text)}
+.pd-device-panel>div:first-child{display:grid;gap:4px;min-width:0}
+.pd-device-panel>div:first-child>strong{font-size:.68rem;letter-spacing:.1em}
+.pd-device-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pd-device-panel select,.pd-device-panel button{min-width:150px;padding:9px 11px;border:1px solid var(--dj-line);border-radius:8px;background:#0c1727;color:var(--dj-text);font:inherit;font-size:.75rem}
+.pd-device-panel button{background:var(--dj-blue);border-color:var(--dj-blue);color:#fff;font-weight:750;cursor:pointer}
+.dj-status-messages{display:grid;gap:6px;margin:12px 0 8px}
+.dj-status-messages #library-status,.dj-status-messages #dj-message{margin:0;padding:9px 12px;border:1px solid var(--dj-line);border-radius:9px;background:var(--dj-panel2);font-size:.75rem;line-height:1.4;overflow-wrap:anywhere}
+.dj-status-messages #dj-message:empty,.dj-status-messages #library-status:empty{display:none}
+body.pd-light .pd-device-panel{background:#f5f7fb;color:#172033}
+body.pd-light .pd-device-panel select{background:#fff;color:#172033}
+@media(max-width:1100px){
+ #dj-main.dj-shell{width:100%;padding:12px 14px 90px}
+ .dj-stage.mode-2{grid-template-columns:minmax(0,1fr) 140px minmax(0,1fr)}
+}
+@media(max-width:760px){
+ .dj-stage:not(.mode-2),.dj-stage.mode-2{grid-template-columns:minmax(0,1fr);gap:9px}
+ .dj-stage:not(.mode-2)>.deck-a,.dj-stage:not(.mode-2)>.deck-b,.dj-stage:not(.mode-2)>.deck-c,.dj-stage:not(.mode-2)>.deck-d,
+ .dj-stage.mode-2>.deck-a,.dj-stage.mode-2>.deck-b{grid-column:1;grid-row:auto}
+ .dj-stage:not(.mode-2) .dj-mixer,.dj-stage.mode-2 .dj-mixer{grid-column:1;grid-row:auto}
+ .dj-stage:not(.mode-2) .dj-mixer .mixer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pd-device-panel{align-items:flex-start;flex-direction:column}
+ .pd-device-actions{width:100%}
+ .pd-device-actions select,.pd-device-actions button{flex:1;min-width:0}
+}
