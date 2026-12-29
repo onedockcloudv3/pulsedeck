@@ -284,3 +284,54 @@ body.onedock-dj-page #dj-main :is(.dj-automix p,.dj-monitor-panel p){color:var(-
 
 /* Clear two-row deck layout: paired decks sit beside each other. */
 .dj-stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.dj-stage>.dj-deck{min-width:0}.dj-stage>.dj-center{grid-column:1/-1;grid-row:auto}.dj-stage.mode-2{grid-template-columns:repeat(2,minmax(0,1fr))}.dj-stage.mode-2>.deck-a{grid-column:1;grid-row:1}.dj-stage.mode-2>.deck-b{grid-column:2;grid-row:1}.dj-stage.mode-2>.dj-center{grid-column:1/-1;grid-row:2}.dj-stage:not(.mode-2)>.deck-a{grid-column:1;grid-row:1}.dj-stage:not(.mode-2)>.deck-b{grid-column:2;grid-row:1}.dj-stage:not(.mode-2)>.deck-c{grid-column:1;grid-row:2}.dj-stage:not(.mode-2)>.deck-d{grid-column:2;grid-row:2}.dj-stage:not(.mode-2)>.dj-center{grid-column:1/-1;grid-row:3}@media(max-width:900px){.dj-stage,.dj-stage.mode-2{grid-template-columns:1fr}.dj-stage>.dj-deck,.dj-stage.mode-2>.dj-deck,.dj-stage:not(.mode-2)>.dj-deck{grid-column:1;grid-row:auto}.dj-stage>.dj-center,.dj-stage.mode-2>.dj-center,.dj-stage:not(.mode-2)>.dj-center{grid-column:1;grid-row:auto}}
+
+/* Studio music workspace: browser and current session share one persistent work area. */
+.dj-library-workspace{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:stretch;margin-top:20px}
+.dj-library-workspace>.dj-library-panel,.dj-library-workspace>.dj-playlist{margin:0;min-width:0}
+.dj-music-browser{display:grid;align-content:start;gap:12px}
+.dj-music-browser .dj-library-heading{align-items:center}
+.dj-music-browser .dj-library-heading>div{min-width:0}
+.dj-library-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.dj-library-tabs button{min-width:0;white-space:nowrap}
+.dj-library-tabs #import-music-trigger{background:#162a42;border-color:#416b9b}
+.dj-library-import-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dj-library-import-actions button,.dj-mix-actions button{border:1px solid var(--dj-line);border-radius:9px;background:#111c2c;color:var(--dj-text);padding:8px 11px;font-size:.72rem;font-weight:800;cursor:pointer}
+.dj-library-import-actions span{font-size:.68rem;color:var(--dj-muted)}
+.dj-music-browser .dj-drive-search{display:grid;gap:5px;color:var(--dj-muted);font-size:.7rem;font-weight:800}
+.dj-music-browser .dj-drive-search input{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--dj-line);border-radius:9px;background:#111c2c;color:var(--dj-text)}
+.dj-music-browser .dj-drive-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
+.dj-music-browser .dj-drive-tools label{display:grid;gap:4px;color:var(--dj-muted);font-size:.68rem}
+.dj-music-browser .dj-drive-tools select,.dj-music-browser .dj-drive-tools button{min-width:0;padding:8px;border:1px solid var(--dj-line);border-radius:8px;background:#111c2c;color:var(--dj-text);font-size:.7rem}
+.dj-music-browser .dj-batch-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dj-music-browser .dj-batch-bar label{font-size:.72rem;color:var(--dj-muted)}
+.dj-music-browser .dj-batch-bar button{padding:7px 10px;border:1px solid var(--dj-line);border-radius:8px;background:var(--dj-blue);color:white;font-size:.7rem;font-weight:800}
+.dj-music-browser .onedock-tracks{max-height:360px}
+.dj-music-browser .onedock-track-row{grid-template-columns:auto minmax(0,1fr) 78px auto auto auto}
+.dj-music-browser .onedock-track-row button{white-space:nowrap}
+.dj-playlist{align-content:start}
+.dj-playlist .crate-head{align-items:center}
+.dj-playlist .crate-head h2{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.dj-mix-count{font-size:.68rem;font-weight:700;color:var(--dj-muted);padding:3px 8px;border:1px solid var(--dj-line);border-radius:99px}
+.dj-mix-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.dj-mix-actions #add-all-queue{background:var(--dj-blue);border-color:var(--dj-blue);color:#fff}
+.dj-playlist .crate-list{grid-template-columns:1fr;max-height:480px;overflow:auto}
+.dj-playlist .crate-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px}
+.dj-playlist .crate-row strong{min-width:0}
+.dj-playlist .crate-row .crate-load{white-space:nowrap;font-size:.67rem;padding:6px 8px}
+.dj-playlist .crate-row .crate-load.is-hot{background:var(--dj-blue);border-color:var(--dj-blue);color:#fff}
+.dj-playlist .crate-row .crate-remove{width:30px;padding:5px;color:#ff8798}
+body.pd-light .dj-library-workspace .dj-library-panel,body.pd-light .dj-library-workspace .dj-playlist{background:var(--dj-panel);color:var(--dj-text);border-color:var(--dj-line)}
+body.pd-light .dj-library-workspace .dj-library-import-actions button,body.pd-light .dj-library-workspace .dj-mix-actions button,body.pd-light .dj-library-workspace .dj-drive-tools select,body.pd-light .dj-library-workspace .dj-drive-tools button,body.pd-light .dj-library-workspace .dj-drive-search input{background:#f5f7fb;color:#172033;border-color:var(--dj-line)}
+@media(max-width:1100px){.dj-library-workspace{grid-template-columns:1fr}}
+@media(max-width:650px){
+ .dj-library-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dj-library-tabs button{padding:8px 6px;font-size:.72rem}
+ .dj-music-browser .dj-drive-tools{grid-template-columns:1fr}
+ .dj-music-browser .onedock-track-row{grid-template-columns:auto minmax(0,1fr) auto}
+ .dj-music-browser .onedock-track-row span,.dj-music-browser .onedock-track-row button:nth-last-child(-n+2){display:none}
+ .dj-playlist .crate-head{align-items:flex-start;flex-direction:column}
+ .dj-mix-actions{justify-content:flex-start}
+ .dj-playlist .crate-row{grid-template-columns:minmax(0,1fr) auto auto}
+ .dj-playlist .crate-row .dj-source-tag{display:none}
+ .dj-playlist .crate-row .crate-load:nth-of-type(3){display:none}
+}
