@@ -419,9 +419,9 @@ async function startMixTransition(fromId,toId,duration,style,button){
  autoMixFadeTimer=setInterval(()=>{
   count++;const progress=Math.min(1,count/steps);
   updateAutoMixProgress(fromId,toId,0,true,transitionStarted);
-  const incoming=toId==="b"?mixProgress:1-mixProgress,outgoing=1-incoming;
+  const incoming=toId==="b"?progress:1-progress,outgoing=1-incoming;
   if(autoMixMode==="cut"){
-   if(mixProgress>=.5)setMixCross(toId==="b"?1:0,style);
+   if(progress>=.5)setMixCross(toId==="b"?1:0,style);
    else setMixCross(toId==="b"?0:1,style);
   }else setMixCross(incoming,style);
   if(autoMixMode==="bass-swap"){
@@ -436,7 +436,7 @@ async function startMixTransition(fromId,toId,duration,style,button){
    // Echo-style tonal exit: progressively thin and lower the outgoing track.
    from.high.gain.value=-2-10*progress;from.mid.gain.value=-3*progress;from.low.gain.value=-6*progress;
   }else if(autoMixMode==="cut"){
-   from.low.gain.value=mixProgress<.5?0:-18;to.low.gain.value=mixProgress<.5?-18:0;
+   from.low.gain.value=progress<.5?0:-18;to.low.gain.value=progress<.5?-18:0;
   }else{
    from.low.gain.value=0;to.low.gain.value=0;
   }
@@ -465,11 +465,29 @@ $("automix").addEventListener("click",async()=>{
  const button=$("automix");
  if(autoMixContinuous||autoMixTimer||autoMixFadeTimer){autoMixContinuous=false;stopAutoMixTimers();const active=autoMixActiveDeck,other=active==="a"?"b":"a";decks[other].audio.pause();setMixCross(active==="a"?0:1,autoMixStyle);button.disabled=false;button.textContent="▶ Start AutoMix";hideAutoMixProgress();say("Continuous AutoMix stopped. Deck "+active.toUpperCase()+" remains playing.");return}
  const a=decks.a,b=decks.b;
- if(!a?.track||!b?.track){say("Load a track on both Deck A and Deck B before starting AutoMix.");return}
  const mode=$("automix-mode").value,duration=Number($("automix-duration").value),style=$("automix-style").value;autoMixContinuous=true;autoMixActiveDeck="a";autoMixMode=mode;autoMixDuration=duration;autoMixStyle=style;
- button.disabled=true;button.textContent="Starting Deck A…";
+ button.disabled=true;button.textContent="Preparing decks…";
  try{
   ensureAudio();
+  const takeNextForDeck=excluded=>{
+   while(upNext.length){
+    const candidate=upNext.shift();
+    if(candidate?.id&&!excluded.includes(candidate.id)&&!playedTrackIds.has(candidate.id)){renderUpNext();renderCrate();return candidate}
+   }
+   return crate.map(item=>item.track).find(track=>track?.id&&!excluded.includes(track.id)&&!playedTrackIds.has(track.id))||null;
+  };
+  const loadedIds=[a.track?.id,b.track?.id].filter(Boolean);
+  if(!a.track){
+   const first=takeNextForDeck(loadedIds);
+   if(!first)throw Error("Add songs to My Mix or Up Next before starting AutoMix.");
+   await load("a",first,false);loadedIds.push(first.id);
+  }
+  if(!b.track){
+   const second=takeNextForDeck(loadedIds);
+   if(!second)throw Error("Add at least two different songs to My Mix or Up Next so AutoMix can prepare Deck B.");
+   await load("b",second,false);loadedIds.push(second.id);
+  }
+  renderUpNext();renderCrate();
   b.audio.pause();b.audio.currentTime=0;
   setMixCross(0,style);
   // Start Deck A directly from the user's click. Do not reject just because
