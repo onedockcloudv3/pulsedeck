@@ -40,8 +40,8 @@ export function estimateMusicalKey(buffer){
  const major=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
  const minor=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
  const sr=buffer.sampleRate,mono=buffer.getChannelData(0),n=mono.length;
- const step=Math.max(1,Math.floor(sr/11025)),rate=sr/step;
- const startPoints=[.12,.38,.64].map(p=>Math.min(Math.max(0,Math.floor((n- Math.min(n,rate*8))*p)),Math.max(0,n-Math.floor(rate*8))));
+ const step=Math.max(1,Math.floor(sr/11025)),rate=sr/step,downsampledLength=Math.floor(n/step),windowLength=Math.floor(rate*8);
+ const startPoints=[.12,.38,.64].map(p=>Math.min(Math.max(0,Math.floor((downsampledLength-windowLength)*p)),Math.max(0,downsampledLength-windowLength)));
  const chroma=new Float64Array(12);
  let total=0;
  for(const start of startPoints){
