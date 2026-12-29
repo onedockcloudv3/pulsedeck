@@ -14,7 +14,7 @@ const $=id=>document.getElementById(id);
 const message=$("dj-message"),crate=[],decks={},upNext=[],playedTrackIds=new Set();
 const sourceOf=track=>track.file?"computer":track.source==="flow"?"flow":"drive";
 const sourceNames={computer:"COMPUTER",drive:"MY MUSIC",flow:"FLOW"};
-let audioContext,master,recordDestination,recorder,recorded=[],autoMixTimer=null,autoMixFadeTimer=null,autoMixContinuous=false,autoMixMode="smart",autoMixDuration=30,autoMixStyle="equal",autoMixActiveDeck="a",cueBus,cueStream,cueAudio,lastRecording=null,recordingStartedAt=0,recordingClock=null,midiAccess=null,headphoneSinkId="default";
+let audioContext,master,recordDestination,recorder,recorded=[],autoMixTimer=null,autoMixFadeTimer=null,autoMixContinuous=false,autoMixMode="smart",autoMixDuration=30,autoMixStyle="equal",autoMixActiveDeck="a",autoMixShuffle=false,cueBus,cueStream,cueAudio,lastRecording=null,recordingStartedAt=0,recordingClock=null,midiAccess=null,headphoneSinkId="default";
 const bpmAnalysisJobs={a:0,b:0};
 const say=text=>{message.textContent=text};
 const fmt=value=>{if(!Number.isFinite(value))return"0:00";const n=Math.max(0,Math.floor(value));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")};
@@ -365,9 +365,9 @@ function nextCrateTrackAfter(track,previousTrack=null){
  const withBpm=choices.filter(candidate=>Number(candidate.bpm)>0);
  if(currentBpm&&withBpm.length){
   const ranked=withBpm.slice().sort((a,b)=>Number(a.bpm)-Number(b.bpm));
-  if(energy==="build"){const higher=ranked.filter(candidate=>Number(candidate.bpm)>=currentBpm-.5);if(higher.length)return higher[0]}
-  else if(energy==="drop"){const lower=ranked.filter(candidate=>Number(candidate.bpm)<=currentBpm+.5);if(lower.length)return lower[lower.length-1]}
-  else return ranked.slice().sort((a,b)=>Math.abs(Number(a.bpm)-currentBpm)-Math.abs(Number(b.bpm)-currentBpm))[0];
+  if(energy==="build"){const higher=ranked.filter(candidate=>Number(candidate.bpm)>=currentBpm-.5);if(higher.length)return autoMixShuffle?higher[Math.floor(Math.random()*higher.length)]:higher[0]}
+  else if(energy==="drop"){const lower=ranked.filter(candidate=>Number(candidate.bpm)<=currentBpm+.5);if(lower.length)return autoMixShuffle?lower[Math.floor(Math.random()*lower.length)]:lower[lower.length-1]}
+  else if(!autoMixShuffle)return ranked.slice().sort((a,b)=>Math.abs(Number(a.bpm)-currentBpm)-Math.abs(Number(b.bpm)-currentBpm))[0];
  }
  return choices[Math.floor(Math.random()*choices.length)];
 }
@@ -502,6 +502,19 @@ async function startMixTransition(fromId,toId,duration,style,button){
  },100);
  say("Deck "+toId.toUpperCase()+" started. Fading over "+duration+" seconds.");
 }
+
+$("automix-shuffle").addEventListener("click",()=>{
+ autoMixShuffle=!autoMixShuffle;
+ if(autoMixShuffle){
+  for(let i=upNext.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[upNext[i],upNext[j]]=[upNext[j],upNext[i]]}
+ }
+ const button=$("automix-shuffle");
+ button.textContent=autoMixShuffle?"🔀 Shuffle On":"🔀 Shuffle Off";
+ button.setAttribute("aria-pressed",String(autoMixShuffle));
+ button.classList.toggle("active",autoMixShuffle);
+ renderUpNext();renderCrate();
+ say(autoMixShuffle?"AutoMix shuffle enabled. The remaining queue is shuffled and future tracks will be selected randomly, while favouring your energy setting.":"AutoMix shuffle disabled. The remaining queue will play in its current order.");
+});
 $("automix").addEventListener("click",async()=>{
  const button=$("automix");
  if(autoMixContinuous||autoMixTimer||autoMixFadeTimer){autoMixContinuous=false;stopAutoMixTimers();const active=autoMixActiveDeck,other=active==="a"?"b":"a";decks[other].audio.pause();setMixCross(active==="a"?0:1,autoMixStyle);button.disabled=false;button.textContent="▶ Start AutoMix";hideAutoMixProgress();say("Continuous AutoMix stopped. Deck "+active.toUpperCase()+" remains playing.");return}
