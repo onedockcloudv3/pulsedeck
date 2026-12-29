@@ -544,3 +544,12 @@ body.pd-light .pd-device-panel select{background:#fff;color:#172033}
 .dj-automix .automix-track-names{grid-column:1/-1;grid-template-columns:1fr 1fr}
 @media(max-width:1050px){.dj-automix{grid-template-columns:auto minmax(0,1fr) auto}.dj-next-up{grid-column:1/-1;grid-row:2}.dj-automix-actions{grid-column:3;grid-row:1}}
 @media(max-width:680px){.dj-automix{grid-template-columns:1fr;gap:8px}.dj-automix-options{flex-wrap:wrap}.dj-automix-options label{flex:1 1 130px}.dj-automix-options select{max-width:none;flex:1}.dj-next-up,.dj-automix-actions{grid-column:1;grid-row:auto}.dj-automix-actions button{flex:1}.dj-automix .automix-track-names{grid-template-columns:1fr}}
+
+/* Collapsible Studio navigation rail with persistent DJ-note toggle. */
+.pd-sidebar{transition:transform .2s ease}
+body.onedock-dj-page .pd-sidebar-toggle{position:fixed;z-index:60;top:12px;left:94px;width:38px;height:38px;display:grid;place-items:center;border:1px solid #7142c8;border-radius:11px;background:#241044;color:#d9a7ff;font-size:25px;line-height:1;cursor:pointer;box-shadow:0 4px 16px #0005;transition:left .2s ease,background .15s ease}
+body.onedock-dj-page .pd-sidebar-toggle:hover{background:#5720a0;color:#fff}
+body.onedock-dj-page.pd-sidebar-hidden{padding-left:0}
+body.onedock-dj-page.pd-sidebar-hidden .pd-sidebar{transform:translateX(-100%);pointer-events:none}
+body.onedock-dj-page.pd-sidebar-hidden .pd-sidebar-toggle{left:10px}
+@media(max-width:760px){body.onedock-dj-page{padding-left:0}.pd-sidebar{transform:translateX(-100%);pointer-events:none}.pd-sidebar-toggle{left:10px!important}body.onedock-dj-page:not(.pd-sidebar-hidden) .pd-sidebar{transform:translateX(0);pointer-events:auto}body.onedock-dj-page:not(.pd-sidebar-hidden) .pd-sidebar-toggle{left:94px!important}}
