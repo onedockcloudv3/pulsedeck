@@ -598,34 +598,46 @@ $("automix").addEventListener("click",async()=>{
  }finally{button.disabled=false}
 });
 let pulsedeckRecordingEntitled=false;
+let pulsedeckEntitlementKnown=false;
+let pulsedeckEntitlementCheck=null;
 async function checkRecordingEntitlement(){
- const token=localStorage.getItem("pulsedeck_onedock_token")||"";
- pulsedeckRecordingEntitled=false;
- const record=$("record-mix"),saveFile=$("save-mix-file"),saveDrive=$("save-mix-drive"),lock=$("pd-recording-lock"),upgrade=$("pd-recording-upgrade"),tier=$("pd-tier-label");
- if(tier)tier.textContent="FREE";
- if(!token){
-  if(record){record.disabled=true;record.textContent="🔒 Record Mix · Premium"}
-  if(saveFile)saveFile.disabled=true;if(saveDrive)saveDrive.disabled=true;
-  if(lock){lock.hidden=false;lock.textContent="Premium · Connect OneDock to check recording access."}
-  if(upgrade)upgrade.hidden=false;
-  applyPremiumThemeAccess(false);
-  return false;
- }
- if(record){record.disabled=true;record.textContent="Checking Premium…"}
- try{
-  const response=await fetch("https://onedock.cloud/api/account/companion/entitlements",{method:"GET",headers:{Accept:"application/json",Authorization:"Bearer "+token},credentials:"omit",cache:"no-store"});
-  if(!response.ok)throw Error("Entitlement check failed ("+response.status+")");
-  const data=await response.json();
-  pulsedeckRecordingEntitled=data?.authenticated===true&&data?.entitlements?.pulsedeck_recording===true;
-  if(tier)tier.textContent=pulsedeckRecordingEntitled?"PREMIUM":"FREE";
- }catch(error){pulsedeckRecordingEntitled=false;if(tier)tier.textContent="FREE";console.warn("Pulsedeck recording entitlement unavailable:",error?.message||error)}
- if(record){record.disabled=!pulsedeckRecordingEntitled;record.textContent=pulsedeckRecordingEntitled?"● Record mix":"🔒 Record Mix · Premium"}
- if(saveFile)saveFile.disabled=!pulsedeckRecordingEntitled||!lastRecording;
- if(saveDrive)saveDrive.disabled=!pulsedeckRecordingEntitled||!lastRecording;
- if(lock){lock.hidden=pulsedeckRecordingEntitled;lock.textContent=pulsedeckRecordingEntitled?"":"Premium · Unlock recording and save your DJ mixes with Pulsedeck Premium."}
- if(upgrade)upgrade.hidden=pulsedeckRecordingEntitled;
- applyPremiumThemeAccess(pulsedeckRecordingEntitled);
- return pulsedeckRecordingEntitled;
+ if(pulsedeckEntitlementCheck)return pulsedeckEntitlementCheck;
+ pulsedeckEntitlementCheck=(async()=>{
+  const token=localStorage.getItem("pulsedeck_onedock_token")||"";
+  const record=$("record-mix"),saveFile=$("save-mix-file"),saveDrive=$("save-mix-drive"),lock=$("pd-recording-lock"),upgrade=$("pd-recording-upgrade"),tier=$("pd-tier-label");
+  if(!token){
+   pulsedeckRecordingEntitled=false;pulsedeckEntitlementKnown=true;
+   if(tier)tier.textContent="FREE";
+   if(record){record.disabled=true;record.textContent="🔒 Record Mix · Premium"}
+   if(saveFile)saveFile.disabled=true;if(saveDrive)saveDrive.disabled=true;
+   if(lock){lock.hidden=false;lock.textContent="Premium · Connect OneDock to check recording access."}
+   if(upgrade)upgrade.hidden=false;
+   applyPremiumThemeAccess(false);
+   return false;
+  }
+  if(tier&&!pulsedeckEntitlementKnown)tier.textContent="CHECKING…";
+  if(record){record.disabled=true;if(!pulsedeckRecordingEntitled)record.textContent="Checking Premium…"}
+  try{
+   const response=await fetch("https://onedock.cloud/api/account/companion/entitlements",{method:"GET",headers:{Accept:"application/json",Authorization:"Bearer "+token},credentials:"omit",cache:"no-store"});
+   if(!response.ok)throw Error("Entitlement check failed ("+response.status+")");
+   const data=await response.json();
+   pulsedeckRecordingEntitled=data?.authenticated===true&&data?.entitlements?.pulsedeck_recording===true;
+   pulsedeckEntitlementKnown=true;
+   if(tier)tier.textContent=pulsedeckRecordingEntitled?"PREMIUM":"FREE";
+  }catch(error){
+   console.warn("Pulsedeck recording entitlement unavailable:",error?.message||error);
+   // Do not flash a verified Premium account back to Free on a transient network error.
+   if(!pulsedeckEntitlementKnown){pulsedeckRecordingEntitled=false;if(tier)tier.textContent="CHECK ACCESS"}
+  }
+  if(record){record.disabled=!pulsedeckRecordingEntitled;record.textContent=pulsedeckRecordingEntitled?"● Record mix":"🔒 Record Mix · Premium"}
+  if(saveFile)saveFile.disabled=!pulsedeckRecordingEntitled||!lastRecording;
+  if(saveDrive)saveDrive.disabled=!pulsedeckRecordingEntitled||!lastRecording;
+  if(lock){lock.hidden=pulsedeckRecordingEntitled;lock.textContent=pulsedeckRecordingEntitled?"":"Premium · Unlock recording and save your DJ mixes with Pulsedeck Premium."}
+  if(upgrade)upgrade.hidden=pulsedeckRecordingEntitled;
+  if(pulsedeckEntitlementKnown)applyPremiumThemeAccess(pulsedeckRecordingEntitled);
+  return pulsedeckRecordingEntitled;
+ })();
+ try{return await pulsedeckEntitlementCheck}finally{pulsedeckEntitlementCheck=null}
 }
 
 function applyPremiumThemeAccess(allowed){
