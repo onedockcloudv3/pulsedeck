@@ -141,16 +141,20 @@ $("upnext-dropzone")?.addEventListener("dragover",event=>{event.preventDefault()
 $("upnext-dropzone")?.addEventListener("dragleave",event=>{if(!event.currentTarget.contains(event.relatedTarget))$("upnext-dropzone").classList.remove("is-drop-target")});
 $("upnext-dropzone")?.addEventListener("drop",event=>{event.preventDefault();$("upnext-dropzone").classList.remove("is-drop-target");const id=event.dataTransfer.getData("text/onedock-track-id");const track=crate.find(item=>item.track.id===id)?.track;if(track)addToUpNext(track)});
 function renderCrate(){
- const visible=crate.filter(item=>crateFilter==="all"||sourceOf(item.track)===crateFilter);$("crate-empty").hidden=visible.length>0;$("crate-list").replaceChildren();
+ const visible=crate.filter(item=>crateFilter==="all"||sourceOf(item.track)===crateFilter);
+ $("crate-empty").hidden=visible.length>0;$("crate-list").replaceChildren();
  visible.forEach(item=>{
-  const row=document.createElement("div");row.className="crate-row";row.draggable=true;row.addEventListener("dragstart",event=>{event.dataTransfer.setData("text/onedock-track-id",item.track.id);event.dataTransfer.effectAllowed="copy"});
-  const name=document.createElement("strong");name.textContent=item.track.name;
+  const row=document.createElement("div");row.className="crate-row";row.draggable=true;
+  row.addEventListener("dragstart",event=>{event.dataTransfer.setData("text/onedock-track-id",item.track.id);event.dataTransfer.effectAllowed="copy"});
+  const name=document.createElement("strong");name.textContent=item.track.name;name.title=item.track.name;
   const badge=document.createElement("span");badge.className="dj-source-tag is-"+sourceOf(item.track);badge.textContent=sourceNames[sourceOf(item.track)];row.append(name,badge);
   const queue=document.createElement("button");queue.type="button";queue.className="crate-load";const queued=upNext.some(track=>track.id===item.track.id),played=playedTrackIds.has(item.track.id);queue.textContent=played?"✓ Played":queued?"✓ Queued":"+ Queue";queue.disabled=queued||played;queue.title=played?"Already played in this session":"";queue.addEventListener("click",()=>addToUpNext(item.track));row.append(queue);
-  for(const id of ["a","b","c","d"]){const button=document.createElement("button");button.type="button";button.textContent=id.toUpperCase();button.className="crate-load"+(decks[id]?.track?.id===item.track.id?" is-hot":"");button.addEventListener("click",()=>load(id,item.track));row.append(button)}
+  for(const id of ["a","b"]){const button=document.createElement("button");button.type="button";button.textContent="Load "+id.toUpperCase();button.className="crate-load"+(decks[id]?.track?.id===item.track.id?" is-hot":"");button.addEventListener("click",()=>load(id,item.track));row.append(button)}
+  const remove=document.createElement("button");remove.type="button";remove.className="crate-remove";remove.textContent="×";remove.title="Remove from My Mix";remove.setAttribute("aria-label","Remove "+item.track.name+" from My Mix");
+  remove.addEventListener("click",()=>{const index=crate.findIndex(entry=>entry.track.id===item.track.id);if(index>=0)crate.splice(index,1);upNext=upNext.filter(track=>track.id!==item.track.id);renderCrate()});row.append(remove);
   $("crate-list").append(row);
  });
- refreshNextPreview();renderUpNext();$("library-count").textContent=crate.length+" tracks in My Mix";
+ refreshNextPreview();renderUpNext();$("library-count").textContent=crate.length+" tracks";
 }
 function refreshNextPreview(){if(autoMixContinuous)return;const next=$("automix-next");if(!next)return;const queued=decks.b?.track||crate.map(item=>item.track).find(track=>track?.id&&track.id!==decks.a?.track?.id);next.textContent=queued?queued.name.replace(/\.[^.]+$/,""):"Load a track on Deck B"}
 function waitForDeckReady(id,timeoutMs=30000){
@@ -711,6 +715,15 @@ $("headphone-refresh").addEventListener("click",refreshHeadphoneOutputs);$("midi
 
 $("refresh-library").addEventListener("click",refreshOneDockLibrary);
 $("library-search").addEventListener("input",renderLibraryTracks);
+$("import-music-trigger").addEventListener("click",()=>$("library-files").click());
+$("import-folder-trigger").addEventListener("click",()=>$("library-folder").click());
+$("clear-mix").addEventListener("click",()=>{
+ const ids=new Set(crate.map(item=>item.track.id));crate.splice(0,crate.length);upNext=upNext.filter(track=>!ids.has(track.id));renderCrate();say("My Mix cleared. Tracks already loaded on decks remain loaded.");
+});
+$("add-all-queue").addEventListener("click",()=>{
+ let added=0;for(const item of crate){const before=upNext.length;addToUpNext(item.track);if(upNext.length>before)added++}
+ say(added+" track(s) added to Up Next in My Mix order.");
+});
 document.querySelectorAll("[data-library]").forEach(button=>button.addEventListener("click",()=>{
  librarySource=button.dataset.library;
  document.querySelectorAll("[data-library]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
