@@ -151,7 +151,7 @@ function renderCrate(){
   const queue=document.createElement("button");queue.type="button";queue.className="crate-load";const queued=upNext.some(track=>track.id===item.track.id),played=playedTrackIds.has(item.track.id);queue.textContent=played?"✓ Played":queued?"✓ Queued":"+ Queue";queue.disabled=queued||played;queue.title=played?"Already played in this session":"";queue.addEventListener("click",()=>addToUpNext(item.track));row.append(queue);
   for(const id of ["a","b"]){const button=document.createElement("button");button.type="button";button.textContent="Load "+id.toUpperCase();button.className="crate-load"+(decks[id]?.track?.id===item.track.id?" is-hot":"");button.addEventListener("click",()=>load(id,item.track));row.append(button)}
   const remove=document.createElement("button");remove.type="button";remove.className="crate-remove";remove.textContent="×";remove.title="Remove from My Mix";remove.setAttribute("aria-label","Remove "+item.track.name+" from My Mix");
-  remove.addEventListener("click",()=>{const index=crate.findIndex(entry=>entry.track.id===item.track.id);if(index>=0)crate.splice(index,1);upNext=upNext.filter(track=>track.id!==item.track.id);renderCrate()});row.append(remove);
+  remove.addEventListener("click",()=>{const index=crate.findIndex(entry=>entry.track.id===item.track.id);if(index>=0)crate.splice(index,1);for(let i=upNext.length-1;i>=0;i--)if(upNext[i].id===item.track.id)upNext.splice(i,1);renderCrate()});row.append(remove);
   $("crate-list").append(row);
  });
  refreshNextPreview();renderUpNext();$("library-count").textContent=crate.length+" tracks";
@@ -718,7 +718,7 @@ $("library-search").addEventListener("input",renderLibraryTracks);
 $("import-music-trigger").addEventListener("click",()=>$("library-files").click());
 $("import-folder-trigger").addEventListener("click",()=>$("library-folder").click());
 $("clear-mix").addEventListener("click",()=>{
- const ids=new Set(crate.map(item=>item.track.id));crate.splice(0,crate.length);upNext=upNext.filter(track=>!ids.has(track.id));renderCrate();say("My Mix cleared. Tracks already loaded on decks remain loaded.");
+ const ids=new Set(crate.map(item=>item.track.id));crate.splice(0,crate.length);for(let i=upNext.length-1;i>=0;i--)if(ids.has(upNext[i].id))upNext.splice(i,1);renderCrate();say("My Mix cleared. Tracks already loaded on decks remain loaded.");
 });
 $("add-all-queue").addEventListener("click",()=>{
  let added=0;for(const item of crate){const before=upNext.length;addToUpNext(item.track);if(upNext.length>before)added++}
