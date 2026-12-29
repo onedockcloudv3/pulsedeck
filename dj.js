@@ -769,7 +769,6 @@ $("clear-session")?.addEventListener("click",()=>{
  if(!window.confirm("Clear both stopped decks? Your music library and Up Next queue will be kept."))return;
  stopAutoMixTimers();autoMixContinuous=false;
  const revoke=new Set();
- for(const item of crate){if(item.track?.file&&item.track.url?.startsWith("blob:"))revoke.add(item.track.url)}
  for(const id of ["a","b"]){
   const d=decks[id],audio=$("audio-"+id);
   if(audio){audio.pause();audio.removeAttribute("src");audio.load();audio.currentTime=0}
