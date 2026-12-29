@@ -775,6 +775,32 @@ $("import-folder-trigger").addEventListener("click",()=>$("library-folder").clic
 $("clear-mix").addEventListener("click",()=>{
  const ids=new Set(crate.map(item=>item.track.id));crate.splice(0,crate.length);for(let i=upNext.length-1;i>=0;i--)if(ids.has(upNext[i].id))upNext.splice(i,1);renderCrate();say("My Mix cleared. Tracks already loaded on decks remain loaded.");
 });
+$("clear-session")?.addEventListener("click",()=>{
+ const active=["a","b"].filter(id=>{const audio=$("audio-"+id);return audio&&!audio.paused});
+ if(active.length){say("Stop playback on both decks before clearing the session.");return}
+ if($("record-mix")?.classList.contains("recording")){say("Stop recording before clearing the session.");return}
+ if(!window.confirm("Clear Deck A, Deck B, My Mix and Up Next? This only clears the current Pulsedeck session."))return;
+ stopAutoMixTimers();autoMixContinuous=false;
+ const revoke=new Set();
+ for(const item of crate){if(item.track?.file&&item.track.url?.startsWith("blob:"))revoke.add(item.track.url)}
+ for(const id of ["a","b"]){
+  const d=decks[id],audio=$("audio-"+id);
+  if(audio){audio.pause();audio.removeAttribute("src");audio.load();audio.currentTime=0}
+  if(d?.url?.startsWith("blob:"))revoke.add(d.url);
+  if(d){d.track=null;d.file=null;d.url=null;d.bpm=null;d.key=null;d.analysis=null;d.beatOffset=0;d.cue=0;d.loop=false;d.hotCues=[null,null,null,null]}
+  $("title-"+id).textContent="No track loaded";$("detail-"+id).textContent="Load a track to begin";$("status-"+id).textContent="EMPTY";$("status-"+id).classList.remove("loaded");
+  $("origin-"+id)?.setAttribute("hidden","");
+  ["play","cue","loop","sync","detect"].forEach(key=>{const control=$(key+"-"+id);if(control)control.disabled=true});
+  $("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing");$("bpm-info-"+id).textContent="Load a track to analyse";
+  for(let n=1;n<=4;n++){const cue=$("hotcue-"+id+"-"+n);if(cue){cue.textContent="HOT "+n;cue.classList.remove("active")}}
+  const canvas=$("wave-"+id);if(canvas){const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height)}
+ }
+ revoke.forEach(url=>URL.revokeObjectURL(url));
+ crate.splice(0,crate.length);upNext.splice(0,upNext.length);playedTrackIds.clear();
+ renderCrate();renderUpNext();updateAutoMixMatch();$("library-count").textContent="0 tracks in My Mix";
+ $("automix").disabled=false;$("automix").textContent="▶ Start AutoMix";$("mix-in-now").disabled=true;hideAutoMixProgress();
+ say("Decks, My Mix and Up Next cleared.");
+});
 $("add-all-queue").addEventListener("click",async()=>{
  let added=0;for(const item of crate){const before=upNext.length;addToUpNext(item.track);if(upNext.length>before)added++}
  renderUpNext();renderCrate();
