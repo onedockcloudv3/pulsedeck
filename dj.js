@@ -118,7 +118,7 @@ async function load(id,input,addToCrate=true){
  ["play","cue","loop","sync","detect"].forEach(key=>$(key+"-"+id).disabled=false);$("bpm-info-"+id).textContent="Ready to analyse";updateAutoMixMatch();$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing");
  if(addToCrate){if(track.file)addCrate(track.file);else addCrateTrack(track)}say("Loaded "+track.name+" on Deck "+id.toUpperCase()+".");drawWave(id);return true;
 }
-function addCrate(file){const id="local:"+file.name+":"+file.size+":"+file.lastModified;const existing=crate.find(item=>item.track.id===id);if(existing)return existing.track;const track={name:file.name,file,url:URL.createObjectURL(file),id};crate.push({track});renderCrate();$("library-count").textContent=crate.length+" tracks in My Mix";return track}
+function addCrate(file){const id="local:"+file.name+":"+file.size+":"+file.lastModified;const existing=crate.find(item=>item.track.id===id);if(existing)return existing.track;const track={name:file.name,file,url:URL.createObjectURL(file),id};crate.push({track});renderCrate();$("library-count").textContent=crate.length+" imported";return track}
 function addCrateTrack(track){if(!track?.id||!track?.name)return;if(!crate.some(item=>item.track.id===track.id)){crate.push({track});renderCrate()}$("library-count").textContent=crate.length+" tracks in My Mix"}
 function addToUpNext(track){
  if(!track?.id||playedTrackIds.has(track.id)||upNext.some(item=>item.id===track.id))return;
@@ -147,20 +147,9 @@ $("upnext-dropzone")?.addEventListener("dragover",event=>{event.preventDefault()
 $("upnext-dropzone")?.addEventListener("dragleave",event=>{if(!event.currentTarget.contains(event.relatedTarget))$("upnext-dropzone").classList.remove("is-drop-target")});
 $("upnext-dropzone")?.addEventListener("drop",event=>{event.preventDefault();$("upnext-dropzone").classList.remove("is-drop-target");const id=event.dataTransfer.getData("text/onedock-track-id");const track=crate.find(item=>item.track.id===id)?.track;if(track)addToUpNext(track)});
 function renderCrate(){
- const visible=crate.filter(item=>crateFilter==="all"||sourceOf(item.track)===crateFilter);
- $("crate-empty").hidden=visible.length>0;$("crate-list").replaceChildren();
- visible.forEach(item=>{
-  const row=document.createElement("div");row.className="crate-row";row.draggable=true;
-  row.addEventListener("dragstart",event=>{event.dataTransfer.setData("text/onedock-track-id",item.track.id);event.dataTransfer.effectAllowed="copy"});
-  const name=document.createElement("strong");name.textContent=item.track.name;name.title=item.track.name;
-  const badge=document.createElement("span");badge.className="dj-source-tag is-"+sourceOf(item.track);badge.textContent=sourceNames[sourceOf(item.track)];row.append(name,badge);
-  const queue=document.createElement("button");queue.type="button";queue.className="crate-load";const queued=upNext.some(track=>track.id===item.track.id),played=playedTrackIds.has(item.track.id);queue.textContent=played?"✓ Played":queued?"✓ Queued":"+ Queue";queue.disabled=queued||played;queue.title=played?"Already played in this session":"";queue.addEventListener("click",()=>addToUpNext(item.track));row.append(queue);
-  for(const id of ["a","b"]){const button=document.createElement("button");button.type="button";button.textContent="Load "+id.toUpperCase();button.className="crate-load"+(decks[id]?.track?.id===item.track.id?" is-hot":"");button.addEventListener("click",()=>load(id,item.track));row.append(button)}
-  const remove=document.createElement("button");remove.type="button";remove.className="crate-remove";remove.textContent="×";remove.title="Remove from My Mix";remove.setAttribute("aria-label","Remove "+item.track.name+" from My Mix");
-  remove.addEventListener("click",()=>{const index=crate.findIndex(entry=>entry.track.id===item.track.id);if(index>=0)crate.splice(index,1);for(let i=upNext.length-1;i>=0;i--)if(upNext[i].id===item.track.id)upNext.splice(i,1);renderCrate()});row.append(remove);
-  $("crate-list").append(row);
- });
- refreshNextPreview();renderUpNext();$("library-count").textContent=crate.length+" tracks";
+ $("library-count")?.replaceChildren(document.createTextNode(crate.length+" imported"));
+ renderLibraryTracks();
+ refreshNextPreview();renderUpNext();
 }
 function refreshNextPreview(){if(autoMixContinuous)return;const next=$("automix-next");if(!next)return;const queued=decks.b?.track||crate.map(item=>item.track).find(track=>track?.id&&track.id!==decks.a?.track?.id);next.textContent=queued?queued.name.replace(/\.[^.]+$/,""):"Load a track on Deck B"}
 function waitForDeckReady(id,timeoutMs=30000){
@@ -312,7 +301,7 @@ function setFx(kind,id){
  say(kind==="reset"?"Deck "+id.toUpperCase()+" effects reset.":active?"Deck "+id.toUpperCase()+" effect disabled.":kind.toUpperCase()+" enabled on Deck "+id.toUpperCase()+".");
 }
 document.querySelectorAll("[data-fx][data-fx-deck]").forEach(button=>button.addEventListener("click",()=>setFx(button.dataset.fx,button.dataset.fxDeck)));
-$("library-files").addEventListener("change",e=>{const selected=[...e.target.files];const files=selected.filter(file=>file.type.startsWith("audio/")||/\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|aiff|aif)$/i.test(file.name));if(!files.length){say("No supported audio files found. Choose MP3, WAV, M4A, AAC, OGG, FLAC or OPUS files.");e.target.value="";return;}const before=crate.length;files.forEach(addCrate);const added=crate.length-before;renderCrate();say(added+" audio file(s) imported to My Mix. Queue or load them when you are ready.");e.target.value=""});
+$("library-files").addEventListener("change",e=>{const selected=[...e.target.files];const files=selected.filter(file=>file.type.startsWith("audio/")||/\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|aiff|aif)$/i.test(file.name));if(!files.length){say("No supported audio files found. Choose MP3, WAV, M4A, AAC, OGG, FLAC or OPUS files.");e.target.value="";return;}const before=crate.length;files.forEach(addCrate);const added=crate.length-before;renderCrate();say(added+" audio file(s) imported to this session’s My Music list.");e.target.value=""});
 $("keylock-a").addEventListener("click",()=>toggleKeylock("a"));
 $("keylock-b").addEventListener("click",()=>toggleKeylock("b"));$("keylock-c").addEventListener("click",()=>toggleKeylock("c"));$("keylock-d").addEventListener("click",()=>toggleKeylock("d"));
 function toggleKeylock(id){const d=decks[id];if(!d)return;d.keylock=!d.keylock;d.audio.preservesPitch=d.keylock;if("webkitPreservesPitch" in d.audio)d.audio.webkitPreservesPitch=d.keylock;if("mozPreservesPitch" in d.audio)d.audio.mozPreservesPitch=d.keylock;const button=$("keylock-"+id);button.classList.toggle("active",d.keylock);button.textContent=d.keylock?"KEYLOCK ON":"KEYLOCK OFF";button.setAttribute("aria-pressed",String(d.keylock));say("Deck "+id.toUpperCase()+" key lock "+(d.keylock?"enabled.":"disabled."))}
@@ -661,7 +650,7 @@ function normaliseFlowTrack(row){
  if(!version||!name)return null;
  return{id:"flow:"+version,name,artist,source:"flow",url:"https://onedock.cloud/api/account/pulsedeck/music/stream?"+new URLSearchParams({id:version,source:"flow"}),sourceLabel:(artist?artist+" · ":"")+"Flow Music",file:null};
 }
-const sourceTracks=()=>librarySource==="flow"?flowTracks:libraryTracks;
+const sourceTracks=()=>librarySource==="flow"?flowTracks:[...crate.map(item=>item.track),...libraryTracks].filter((track,index,all)=>all.findIndex(other=>other.id===track.id)===index);
 function matchingTracks(){
  const term=$("library-search").value.trim().toLowerCase();
  return sourceTracks().filter(track=>(track.name+" "+(track.artist||"")).toLowerCase().includes(term));
@@ -669,7 +658,7 @@ function matchingTracks(){
 function updateSelection(){
  const matches=matchingTracks(),picked=matches.filter(track=>selectedTracks.has(track.id)).length;
  const all=$("select-all-tracks");all.checked=matches.length>0&&picked===matches.length;all.indeterminate=picked>0&&picked<matches.length;all.disabled=!matches.length;
- const add=$("add-selected-tracks");add.disabled=!selectedTracks.size;add.textContent=selectedTracks.size?"Add "+selectedTracks.size+" selected to My Mix":"Add selected to My Mix";
+ const add=$("add-selected-tracks");add.disabled=!selectedTracks.size;add.textContent=selectedTracks.size?"＋ Add "+selectedTracks.size+" selected to Up Next":"Add selected to Up Next";
 }
 function renderLibraryTracks(){
  const target=$("onedock-tracks"),matches=matchingTracks(),flow=librarySource==="flow";target.replaceChildren();
@@ -680,7 +669,7 @@ function renderLibraryTracks(){
   tick.addEventListener("change",()=>{if(tick.checked)selectedTracks.add(track.id);else selectedTracks.delete(track.id);updateSelection()});
   const name=document.createElement("strong");name.textContent=track.name;name.title=track.name;
   const source=document.createElement("span");source.textContent=flow?(track.artist||"Flow Music"):"My Music";
-  const add=document.createElement("button");add.type="button";add.textContent="＋ My Mix";add.addEventListener("click",()=>{addCrateTrack(track);say(track.name+" added to My Mix.")});
+  const add=document.createElement("button");add.type="button";add.textContent=upNext.some(item=>item.id===track.id)?"✓ Queued":"＋ Add to Up Next";add.disabled=upNext.some(item=>item.id===track.id)||playedTrackIds.has(track.id);add.addEventListener("click",()=>addToUpNext(track));
   const a=document.createElement("button");a.type="button";a.textContent="Deck A";a.addEventListener("click",()=>load("a",track));
   const b=document.createElement("button");b.type="button";b.textContent="Deck B";b.addEventListener("click",()=>load("b",track));
   row.append(tick,name,source,add,a,b);row.addEventListener("click",event=>{if(event.target.closest("button,input")||!driveLoadTarget)return;load(driveLoadTarget,track);driveLoadTarget=null;const hint=$("drive-load-hint");if(hint)hint.hidden=true;});target.append(row);
@@ -772,14 +761,14 @@ $("refresh-library").addEventListener("click",refreshOneDockLibrary);
 $("library-search").addEventListener("input",renderLibraryTracks);
 $("import-music-trigger").addEventListener("click",()=>$("library-files").click());
 $("import-folder-trigger").addEventListener("click",()=>$("library-folder").click());
-$("clear-mix").addEventListener("click",()=>{
- const ids=new Set(crate.map(item=>item.track.id));crate.splice(0,crate.length);for(let i=upNext.length-1;i>=0;i--)if(ids.has(upNext[i].id))upNext.splice(i,1);renderCrate();say("My Mix cleared. Tracks already loaded on decks remain loaded.");
+$("clear-queue").addEventListener("click",()=>{
+ upNext.splice(0,upNext.length);renderUpNext();refreshNextPreview();say("Up Next queue cleared. Your imported tracks and loaded decks are unchanged.");
 });
 $("clear-session")?.addEventListener("click",()=>{
  const active=["a","b"].filter(id=>{const audio=$("audio-"+id);return audio&&!audio.paused});
  if(active.length){say("Stop playback on both decks before clearing the session.");return}
  if($("record-mix")?.classList.contains("recording")){say("Stop recording before clearing the session.");return}
- if(!window.confirm("Clear Deck A, Deck B, My Mix and Up Next? This only clears the current Pulsedeck session."))return;
+ if(!window.confirm("Clear both stopped decks? Your music library and Up Next queue will be kept."))return;
  stopAutoMixTimers();autoMixContinuous=false;
  const revoke=new Set();
  for(const item of crate){if(item.track?.file&&item.track.url?.startsWith("blob:"))revoke.add(item.track.url)}
@@ -796,41 +785,11 @@ $("clear-session")?.addEventListener("click",()=>{
   const canvas=$("wave-"+id);if(canvas){const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height)}
  }
  revoke.forEach(url=>URL.revokeObjectURL(url));
- crate.splice(0,crate.length);upNext.splice(0,upNext.length);playedTrackIds.clear();
- renderCrate();renderUpNext();updateAutoMixMatch();$("library-count").textContent="0 tracks in My Mix";
+ playedTrackIds.clear();
+ renderLibraryTracks();renderUpNext();updateAutoMixMatch();
  $("automix").disabled=false;$("automix").textContent="▶ Start AutoMix";$("mix-in-now").disabled=true;hideAutoMixProgress();
- say("Decks, My Mix and Up Next cleared.");
+ say("Both decks cleared. Your imported tracks and Up Next queue are preserved.");
 });
-$("add-all-queue").addEventListener("click",async()=>{
- let added=0;for(const item of crate){const before=upNext.length;addToUpNext(item.track);if(upNext.length>before)added++}
- renderUpNext();renderCrate();
- const activeId=["a","b"].find(id=>decks[id]?.track&& !decks[id].audio.paused) || (decks.a?.track?"a":decks.b?.track?"b":null);
- const standbyId=activeId?(activeId==="a"?"b":"a"):null;
- const currentId=activeId?decks[activeId]?.track?.id:null;
- const candidate=upNext.find(track=>track?.id&&track.id!==currentId);
- if(activeId&&candidate&&standbyId&&!decks[standbyId].audio.paused){
-  const loaded=await load(standbyId,candidate,false);
-  if(loaded){const index=upNext.findIndex(track=>track.id===candidate.id);if(index>=0)upNext.splice(index,1);renderUpNext();renderCrate();say(added+" track(s) added. Deck "+activeId.toUpperCase()+" keeps playing; Deck "+standbyId.toUpperCase()+" is prepared with "+candidate.name+".");return}
-  say(added+" track(s) added, but the first queued track could not be prepared on Deck "+standbyId.toUpperCase()+".");
-  return;
- }
- if(!activeId){
-  const first=upNext.find(track=>track?.id);
-  if(first&&!decks.a?.audio.paused){/* Deck A is already active; handled above. */}
-  if(first&&!decks.a?.track){
-   const loaded=await load("a",first,false);
-   if(loaded){const index=upNext.findIndex(track=>track.id===first.id);if(index>=0)upNext.splice(index,1);renderUpNext();renderCrate();}
-  }
-  const second=upNext.find(track=>track?.id&&track.id!==decks.a?.track?.id);
-  if(second&&!decks.b?.track){
-   const loaded=await load("b",second,false);
-   if(loaded){const index=upNext.findIndex(track=>track.id===second.id);if(index>=0)upNext.splice(index,1);renderUpNext();renderCrate();}
-  }
- }
- say(added+" track(s) added to Up Next. The first available tracks are prepared on the decks; the queue holds the remaining order.");
-});
-document.querySelectorAll("[data-library]").forEach(button=>button.addEventListener("click",()=>{
- librarySource=button.dataset.library;
  document.querySelectorAll("[data-library]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
  $("library-search-label").textContent=librarySource==="flow"?"Search Flow Music":"Search My Music";
  $("my-music-tools").hidden=librarySource==="flow";
@@ -838,11 +797,16 @@ document.querySelectorAll("[data-library]").forEach(button=>button.addEventListe
 }));
 $("select-all-tracks").addEventListener("change",event=>{for(const track of matchingTracks()){if(event.target.checked)selectedTracks.add(track.id);else selectedTracks.delete(track.id)}renderLibraryTracks()});
 $("add-selected-tracks").addEventListener("click",()=>{
- const picked=[...libraryTracks,...flowTracks].filter(track=>selectedTracks.has(track.id));
- const before=crate.length;picked.forEach(addCrateTrack);const added=crate.length-before,already=picked.length-added;
+ const picked=sourceTracks().filter(track=>selectedTracks.has(track.id));let added=0;
+ picked.forEach(track=>{const before=upNext.length;addToUpNext(track);if(upNext.length>before)added++});
  selectedTracks.clear();renderLibraryTracks();
- const summary=added+(added===1?" track":" tracks")+" added to My Mix"+(already?" · "+already+" already there":"")+".";
- $("library-status").textContent=summary;say(summary);
+ const summary=added+" track(s) added to Up Next."; $("library-status").textContent=summary;say(summary);
+});
+$("add-all-library-tracks").addEventListener("click",()=>{
+ const tracks=sourceTracks();let added=0;
+ tracks.forEach(track=>{const before=upNext.length;addToUpNext(track);if(upNext.length>before)added++});
+ renderLibraryTracks();renderUpNext();
+ const summary=added+" track(s) added to Up Next."; $("library-status").textContent=summary;say(summary);
 });
 $("add-music-folder").addEventListener("click",()=>$("music-folder").click());
 $("music-folder").addEventListener("change",event=>{const files=[...event.target.files];event.target.value="";void addFolderToMyMusic(files)});
