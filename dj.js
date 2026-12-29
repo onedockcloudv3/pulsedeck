@@ -18,18 +18,12 @@ let audioContext,master,recordDestination,recorder,recorded=[],autoMixTimer=null
 const bpmAnalysisJobs={a:0,b:0};
 const say=text=>{message.textContent=text};
 const fmt=value=>{if(!Number.isFinite(value))return"0:00";const n=Math.max(0,Math.floor(value));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")};
-function applyDeckMode(mode,announce=true){
- const four=mode==="4";
- document.querySelector(".dj-stage")?.classList.toggle("mode-2",!four);
- document.querySelectorAll('.dj-deck[data-deck="c"],.dj-deck[data-deck="d"]').forEach(deck=>deck.hidden=!four);
- document.querySelectorAll("#channel-c,#channel-d").forEach(control=>{const channel=control.closest(".mixer-channel");if(channel)channel.hidden=!four});
- $("deck-mode-2").setAttribute("aria-pressed",String(!four));
- $("deck-mode-4").setAttribute("aria-pressed",String(four));
- localStorage.setItem("pulsedeck_deck_mode",four?"4":"2");
- if(announce)say(four?"Four-deck layout enabled.":"Two-deck layout enabled. Deck C and D are hidden; their loaded tracks are kept.");
+function applyDeckMode(){
+ document.querySelector(".dj-stage")?.classList.add("mode-2");
+ document.querySelectorAll('.dj-deck[data-deck="c"],.dj-deck[data-deck="d"]').forEach(deck=>deck.hidden=true);
+ document.querySelectorAll("#channel-c,#channel-d").forEach(control=>{const channel=control.closest(".mixer-channel");if(channel)channel.hidden=true});
+ localStorage.setItem("pulsedeck_deck_mode","2");
 }
-$("deck-mode-2").addEventListener("click",()=>applyDeckMode("2"));
-$("deck-mode-4").addEventListener("click",()=>applyDeckMode("4",true));
 function ensureAudio(){
  if(audioContext)return;
  audioContext=new(window.AudioContext||window.webkitAudioContext)();
@@ -289,7 +283,7 @@ for(const id of ["a","b","c","d"]){wireDeck(id);drawWave(id)}
 $("crossfader").addEventListener("input",updateCross);
 $("channel-a").addEventListener("input",e=>{ensureAudio();decks.a.channel.gain.value=Number(e.target.value)});
 $("channel-b").addEventListener("input",e=>{ensureAudio();decks.b.channel.gain.value=Number(e.target.value)});for(const id of ["c","d"])$("channel-"+id).addEventListener("input",e=>{ensureAudio();decks[id].channel.gain.value=Number(e.target.value)});
-$("stop-all").addEventListener("click",()=>{for(const id of ["a","b","c","d"]){if(decks[id]){decks[id].audio.pause();$("play-"+id).disabled=!decks[id].track;$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing")}}stopAutoMixTimers();$("automix").disabled=false;$("automix").textContent="▶ Start AutoMix";$("mix-in-now").disabled=true;hideAutoMixProgress();say("All four decks stopped.")});
+$("stop-all").addEventListener("click",()=>{for(const id of ["a","b"]){if(decks[id]){decks[id].audio.pause();$("play-"+id).disabled=!decks[id].track;$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing")}}stopAutoMixTimers();$("automix").disabled=false;$("automix").textContent="▶ Start AutoMix";$("mix-in-now").disabled=true;hideAutoMixProgress();say("Both decks stopped.")});
 function setMixCross(value,style){const x=Math.max(0,Math.min(1,value));$("crossfader").value=String(x);if(!audioContext)return;const a=style==="linear"?1-x:Math.cos(x*Math.PI/2),b=style==="linear"?x:Math.sin(x*Math.PI/2);for(const id of ["a","c"])decks[id].cross.gain.setTargetAtTime(a,audioContext.currentTime,.025);for(const id of ["b","d"])decks[id].cross.gain.setTargetAtTime(b,audioContext.currentTime,.025)}
 function stopAutoMixTimers(){if(autoMixTimer){clearInterval(autoMixTimer);autoMixTimer=null}if(autoMixFadeTimer){clearInterval(autoMixFadeTimer);autoMixFadeTimer=null}}
 function updateAutoMixProgress(activeId,queuedId,triggerAt,transitioning=false,transitionStarted=0){
@@ -939,7 +933,7 @@ async function restoreDjMix(){
  say("Your previous My Mix has been restored. Tracks are loaded paused and ready to play.");
 }
 async function initDjWorkspacePersistence(){
- applyDeckMode(localStorage.getItem("pulsedeck_deck_mode")==="4"?"4":"2",false);
+ applyDeckMode();
  try{await refreshOneDockLibrary();await restoreDjMix()}catch(error){console.warn("DJ workspace restore was skipped:",error);$("library-status").textContent="Music library could not load: "+(error?.message||"Unknown error")+". Use Refresh to try again.";}
  djRestoreComplete=true;
  // Persist ongoing crate/deck/control changes without waiting for the browser to close.
