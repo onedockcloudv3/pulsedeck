@@ -568,3 +568,6 @@ body.onedock-dj-page.pd-sidebar-hidden .pd-sidebar-toggle{left:10px}
 
 .automix-key-pair{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--dj-line)}
 .automix-key-pair>span{display:flex;align-items:center;gap:5px;color:var(--dj-muted)}
+
+.dj-automix-actions #automix-shuffle{border:1px solid var(--dj-line);background:var(--dj-panel2);color:var(--dj-text)}
+.dj-automix-actions #automix-shuffle.active{border-color:#a76aff;background:linear-gradient(110deg,#6625df,#a32be8);color:#fff;box-shadow:0 0 12px #963bff44}
