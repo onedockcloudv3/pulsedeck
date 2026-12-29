@@ -105,8 +105,8 @@ async function load(id,input,addToCrate=true){
   if(!access){say("Connect OneDock before loading library tracks.");return false}
   let response;
   try{response=await fetch(track.url,{headers:{Authorization:"Bearer "+access},cache:"no-store"})}
-  catch(error){const message="Could not reach the OneDock audio stream. Check the OneDock API connection and try again. ("+(error?.message||"Network error")+")";$("status-"+id).textContent="STREAM ERROR";say(message);return false}
-  if(!response.ok){const message="OneDock could not stream this track ("+response.status+").";$("status-"+id).textContent="STREAM ERROR";say(message);return false}
+  catch(error){const message="Could not reach OneDock audio streaming at onedock.cloud. ("+(error?.message||"Network error")+")";$("status-"+id).textContent="STREAM ERROR · NETWORK";say(message);return false}
+  if(!response.ok){const detail=await response.text().catch(()=>"");let reason="";try{const payload=JSON.parse(detail);reason=payload.error||payload.message||""}catch{}const message="OneDock audio stream failed (HTTP "+response.status+")."+(reason?" "+reason:"");$("status-"+id).textContent="STREAM ERROR · HTTP "+response.status;say(message);return false}
   try{objectUrl=URL.createObjectURL(await response.blob());playbackUrl=objectUrl}
   catch(error){$("status-"+id).textContent="STREAM ERROR";say("Could not prepare this audio file: "+(error?.message||"Unknown error"));return false}
  }
@@ -610,12 +610,12 @@ const selectedTracks=new Set();
 function normaliseLibraryTrack(file){
  const id=String(file?.id||file?.file_id||"").trim(),name=String(file?.name||file?.filename||"").trim();
  if(!id||!name)return null;
- return{id,name,url:"https://zunko-api.onrender.com/api/account/pulsedeck/music/stream?"+new URLSearchParams({id}),source:"drive",sourceLabel:"OneDock Music · Drive",file:null};
+ return{id,name,url:"https://onedock.cloud/api/account/pulsedeck/music/stream?"+new URLSearchParams({id}),source:"drive",sourceLabel:"OneDock Music · Drive",file:null};
 }
 function normaliseFlowTrack(row){
  const version=String(row?.id||"").trim(),name=String(row?.name||"").trim(),artist=String(row?.artist||"").trim();
  if(!version||!name)return null;
- return{id:"flow:"+version,name,artist,source:"flow",url:"https://zunko-api.onrender.com/api/account/pulsedeck/music/stream?"+new URLSearchParams({id:version,source:"flow"}),sourceLabel:(artist?artist+" · ":"")+"Flow Music",file:null};
+ return{id:"flow:"+version,name,artist,source:"flow",url:"https://onedock.cloud/api/account/pulsedeck/music/stream?"+new URLSearchParams({id:version,source:"flow"}),sourceLabel:(artist?artist+" · ":"")+"Flow Music",file:null};
 }
 const sourceTracks=()=>librarySource==="flow"?flowTracks:libraryTracks;
 function matchingTracks(){
