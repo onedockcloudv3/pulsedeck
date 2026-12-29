@@ -43,6 +43,22 @@
     <p style="font-size:12px;color:#90a5b7;margin:16px 0 0">You'll be securely redirected to OneDock to authenticate and approve Pulsedeck music access.</p>
   </dialog>
 
+  <section class="dj-automix-section" aria-label="AutoMix">
+        <div class="dj-automix">
+          <div class="dj-automix-heading"><span class="dj-featured">FEATURED</span><strong>Automix</strong></div>
+          <p>AutoMix analyses beat grids, phrase boundaries, quieter sections and vocal-like activity to plan cleaner hand-offs. Section and vocal readings are estimates, not isolated stems.</p>
+          <div class="dj-automix-options">
+            <label>Blend<select id="automix-duration"><option value="8">8 seconds · Quick</option><option value="16">16 seconds · Short</option><option value="30" selected>30 seconds · Standard</option><option value="45">45 seconds · Extended</option><option value="60">60 seconds · Long</option></select></label>
+            <label>Mix technique<select id="automix-mode"><option value="smart">Harmonic blend</option><option value="phrase">Tempo-synced blend</option><option value="bass-swap">Bass swap</option><option value="filter">Filter sweep</option><option value="echo-out">Echo-style fade</option><option value="cut">Drop / quick cut</option><option value="beatmatch">Beat-match blend</option><option value="crossfade">Equal-power crossfade</option><option value="fade">Straight fade</option></select></label>
+            <label>Energy<select id="automix-energy"><option value="hold">Hold · steady energy</option><option value="build" selected>Build · lift the energy</option><option value="drop">Drop · lower the energy</option></select></label>
+          </div>
+          <select id="automix-style" hidden><option value="equal" selected>Smooth · equal power</option><option value="linear">Linear fade</option></select>
+          <div class="dj-next-up"><small>NEXT UP</small><strong id="automix-next">Load a track on Deck B</strong><label class="automix-queue-picker">Change upcoming track<select id="automix-queue-select" aria-label="Change upcoming AutoMix track"><option value="">Choose a track</option></select></label></div>
+          <div id="automix-progress" class="automix-progress" hidden aria-live="polite"><div class="automix-progress-top"><strong id="automix-phase">WAITING FOR TRANSITION</strong><strong>Next transition <span id="automix-countdown">0:00</span></strong></div><div class="automix-track"><span id="automix-progress-bar"></span></div><div class="automix-track-names"><div><small>CURRENT SONG</small><strong id="automix-current">—</strong></div><div><small>NEXT SONG · QUEUED</small><span id="automix-next-live">—</span></div></div></div>
+          <div class="dj-automix-actions"><button id="automix" type="button">▶ Start AutoMix</button><button id="mix-in-now" type="button" disabled>⏭ Mix in now</button><button id="stop-all" type="button">■ Stop all</button></div>
+        </div>
+      </section>
+
   <section class="dj-stage" aria-label="Decks and Automix">
     <article class="dj-deck deck-a" data-deck="a">
       <div class="deck-top"><div><span class="deck-label">DECK 01</span><h2>A · LEFT DECK</h2></div><span class="deck-status" id="status-a">EMPTY</span></div>
@@ -69,22 +85,7 @@
           <ol id="upnext-list" class="dj-upnext-list"></ol>
         </div>
       </section>
-      <section class="dj-automix-section" aria-label="AutoMix">
-        <div class="dj-automix">
-          <div class="dj-automix-heading"><span class="dj-featured">FEATURED</span><strong>Automix</strong></div>
-          <p>AutoMix analyses beat grids, phrase boundaries, quieter sections and vocal-like activity to plan cleaner hand-offs. Section and vocal readings are estimates, not isolated stems.</p>
-          <div class="dj-automix-options">
-            <label>Blend<select id="automix-duration"><option value="8">8 seconds · Quick</option><option value="16">16 seconds · Short</option><option value="30" selected>30 seconds · Standard</option><option value="45">45 seconds · Extended</option><option value="60">60 seconds · Long</option></select></label>
-            <label>Mix technique<select id="automix-mode"><option value="smart">Harmonic blend</option><option value="phrase">Tempo-synced blend</option><option value="bass-swap">Bass swap</option><option value="filter">Filter sweep</option><option value="echo-out">Echo-style fade</option><option value="cut">Drop / quick cut</option><option value="beatmatch">Beat-match blend</option><option value="crossfade">Equal-power crossfade</option><option value="fade">Straight fade</option></select></label>
-            <label>Energy<select id="automix-energy"><option value="hold">Hold · steady energy</option><option value="build" selected>Build · lift the energy</option><option value="drop">Drop · lower the energy</option></select></label>
-          </div>
-          <select id="automix-style" hidden><option value="equal" selected>Smooth · equal power</option><option value="linear">Linear fade</option></select>
-          <div class="dj-next-up"><small>NEXT UP</small><strong id="automix-next">Load a track on Deck B</strong><label class="automix-queue-picker">Change upcoming track<select id="automix-queue-select" aria-label="Change upcoming AutoMix track"><option value="">Choose a track</option></select></label></div>
-          <div id="automix-progress" class="automix-progress" hidden aria-live="polite"><div class="automix-progress-top"><strong id="automix-phase">WAITING FOR TRANSITION</strong><strong>Next transition <span id="automix-countdown">0:00</span></strong></div><div class="automix-track"><span id="automix-progress-bar"></span></div><div class="automix-track-names"><div><small>CURRENT SONG</small><strong id="automix-current">—</strong></div><div><small>NEXT SONG · QUEUED</small><span id="automix-next-live">—</span></div></div></div>
-          <div class="dj-automix-actions"><button id="automix" type="button">▶ Start AutoMix</button><button id="mix-in-now" type="button" disabled>⏭ Mix in now</button><button id="stop-all" type="button">■ Stop all</button></div>
-        </div>
-      </section>
-      <section class="dj-mixer" aria-label="Main mixer">
+<section class="dj-mixer" aria-label="Main mixer">
         <div class="mixer-heading"><div><p class="dj-eyebrow">THE MIX</p><h2>Master mixer</h2></div><div class="master-meter"><span id="master-level"></span></div></div>
         <div class="mixer-grid">
           <div class="mixer-channel"><label for="channel-a">A</label><input id="channel-a" type="range" min="0" max="1" step=".01" value="1" aria-label="Deck A level"></div>
