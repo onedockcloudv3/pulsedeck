@@ -898,7 +898,7 @@ document.querySelectorAll("[data-crate-filter]").forEach(button=>button.addEvent
 }));
 
 
-// Persist the DJ workspace locally so the current My Mix survives browser restarts.
+// Persist imported computer tracks and deck state locally across browser restarts.
 const DJ_MIX_STORAGE_KEY="onedock-dj-current-mix-v1";
 const DJ_MIX_DB_NAME="onedock-dj-workspace";
 const DJ_MIX_DB_STORE="local-audio";
