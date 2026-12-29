@@ -775,9 +775,33 @@ $("import-folder-trigger").addEventListener("click",()=>$("library-folder").clic
 $("clear-mix").addEventListener("click",()=>{
  const ids=new Set(crate.map(item=>item.track.id));crate.splice(0,crate.length);for(let i=upNext.length-1;i>=0;i--)if(ids.has(upNext[i].id))upNext.splice(i,1);renderCrate();say("My Mix cleared. Tracks already loaded on decks remain loaded.");
 });
-$("add-all-queue").addEventListener("click",()=>{
+$("add-all-queue").addEventListener("click",async()=>{
  let added=0;for(const item of crate){const before=upNext.length;addToUpNext(item.track);if(upNext.length>before)added++}
- say(added+" track(s) added to Up Next in My Mix order.");
+ renderUpNext();renderCrate();
+ const activeId=["a","b"].find(id=>decks[id]?.track&& !decks[id].audio.paused) || (decks.a?.track?"a":decks.b?.track?"b":null);
+ const standbyId=activeId?(activeId==="a"?"b":"a"):null;
+ const currentId=activeId?decks[activeId]?.track?.id:null;
+ const candidate=upNext.find(track=>track?.id&&track.id!==currentId);
+ if(activeId&&candidate&&standbyId&&!decks[standbyId].audio.paused){
+  const loaded=await load(standbyId,candidate,false);
+  if(loaded){const index=upNext.findIndex(track=>track.id===candidate.id);if(index>=0)upNext.splice(index,1);renderUpNext();renderCrate();say(added+" track(s) added. Deck "+activeId.toUpperCase()+" keeps playing; Deck "+standbyId.toUpperCase()+" is prepared with "+candidate.name+".");return}
+  say(added+" track(s) added, but the first queued track could not be prepared on Deck "+standbyId.toUpperCase()+".");
+  return;
+ }
+ if(!activeId){
+  const first=upNext.find(track=>track?.id);
+  if(first&&!decks.a?.audio.paused){/* Deck A is already active; handled above. */}
+  if(first&&!decks.a?.track){
+   const loaded=await load("a",first,false);
+   if(loaded){const index=upNext.findIndex(track=>track.id===first.id);if(index>=0)upNext.splice(index,1);renderUpNext();renderCrate();}
+  }
+  const second=upNext.find(track=>track?.id&&track.id!==decks.a?.track?.id);
+  if(second&&!decks.b?.track){
+   const loaded=await load("b",second,false);
+   if(loaded){const index=upNext.findIndex(track=>track.id===second.id);if(index>=0)upNext.splice(index,1);renderUpNext();renderCrate();}
+  }
+ }
+ say(added+" track(s) added to Up Next. The first available tracks are prepared on the decks; the queue holds the remaining order.");
 });
 document.querySelectorAll("[data-library]").forEach(button=>button.addEventListener("click",()=>{
  librarySource=button.dataset.library;
