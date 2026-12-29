@@ -244,36 +244,31 @@ function wireDeck(id){
  d().audio.addEventListener("ended",()=>{$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing")});
 }
 function sample(kind){ensureAudio();audioContext.resume();const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.connect(gain);gain.connect(master);const presets={kick:[75,"sine",.22],clap:[190,"triangle",.12],hat:[7000,"square",.045],sweep:[420,"sawtooth",.4]};const [freq,wave,duration]=presets[kind];osc.type=wave;osc.frequency.setValueAtTime(freq,now);if(kind==="kick")osc.frequency.exponentialRampToValueAtTime(35,now+duration);if(kind==="sweep")osc.frequency.exponentialRampToValueAtTime(2200,now+duration);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==="hat"?.12:.6,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.start(now);osc.stop(now+duration+.02)}
-function setFx(kind){
+function setFx(kind,id){
  ensureAudio();
- const buttons=[...document.querySelectorAll("[data-fx]")];
+ const deck=decks[id];if(!deck)return;
+ const buttons=[...document.querySelectorAll('[data-fx-deck="'+id+'"]')];
  const active=kind!=="reset"&&buttons.find(b=>b.dataset.fx===kind)?.classList.contains("active");
- for(const id of ["a","b","c","d"]){
-  const d=decks[id];
-  if(d.fx){d.fx.disconnect();d.fx=null}
-  d.channel.disconnect();
-  d.channel.connect(d.cross);
-  d.channel.connect(d.cueGain);
-  if(!active&&kind==="filter"){
-   const filter=audioContext.createBiquadFilter();filter.type="lowpass";filter.frequency.value=950;
-   d.channel.disconnect(d.cross);d.channel.connect(filter);filter.connect(d.cross);
-   d.fx={disconnect(){filter.disconnect()}};
-  }else if(!active&&kind==="echo"){
-   const delay=audioContext.createDelay(1),feedback=audioContext.createGain(),wet=audioContext.createGain();
-   delay.delayTime.value=.28;feedback.gain.value=.28;wet.gain.value=.35;
-   d.channel.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(wet);wet.connect(d.cross);
-   d.fx={disconnect(){delay.disconnect();feedback.disconnect();wet.disconnect()}};
-  }else if(!active&&kind==="flanger"){
-   const delay=audioContext.createDelay(.05),wet=audioContext.createGain();
-   delay.delayTime.value=.008;wet.gain.value=.6;d.channel.connect(delay);delay.connect(wet);wet.connect(d.cross);
-   d.fx={disconnect(){delay.disconnect();wet.disconnect()}};
-  }
+ if(deck.fx){deck.fx.disconnect();deck.fx=null}
+ deck.channel.disconnect();deck.channel.connect(deck.cross);deck.channel.connect(deck.cueGain);
+ if(!active&&kind==="filter"){
+  const filter=audioContext.createBiquadFilter();filter.type="lowpass";filter.frequency.value=950;
+  deck.channel.disconnect(deck.cross);deck.channel.connect(filter);filter.connect(deck.cross);
+  deck.fx={disconnect(){filter.disconnect()}};
+ }else if(!active&&kind==="echo"){
+  const delay=audioContext.createDelay(1),feedback=audioContext.createGain(),wet=audioContext.createGain();
+  delay.delayTime.value=.28;feedback.gain.value=.28;wet.gain.value=.35;
+  deck.channel.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(wet);wet.connect(deck.cross);
+  deck.fx={disconnect(){delay.disconnect();feedback.disconnect();wet.disconnect()}};
+ }else if(!active&&kind==="flanger"){
+  const delay=audioContext.createDelay(.05),wet=audioContext.createGain();
+  delay.delayTime.value=.008;wet.gain.value=.6;deck.channel.connect(delay);delay.connect(wet);wet.connect(deck.cross);
+  deck.fx={disconnect(){delay.disconnect();wet.disconnect()}};
  }
  buttons.forEach(b=>b.classList.toggle("active",b.dataset.fx===kind&&!active));
- say(kind==="reset"?"Effects reset.":active?"Effect disabled.":kind.toUpperCase()+" effect enabled on both decks.");
+ say(kind==="reset"?"Deck "+id.toUpperCase()+" effects reset.":active?"Deck "+id.toUpperCase()+" effect disabled.":kind.toUpperCase()+" enabled on Deck "+id.toUpperCase()+".");
 }
-document.querySelectorAll("[data-fx]").forEach(button=>button.addEventListener("click",()=>setFx(button.dataset.fx)));
-document.querySelectorAll("[data-sample]").forEach(button=>button.addEventListener("click",()=>sample(button.dataset.sample)));
+document.querySelectorAll("[data-fx][data-fx-deck]").forEach(button=>button.addEventListener("click",()=>setFx(button.dataset.fx,button.dataset.fxDeck)));
 $("library-files").addEventListener("change",e=>{const selected=[...e.target.files];const files=selected.filter(file=>file.type.startsWith("audio/")||/\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|aiff|aif)$/i.test(file.name));if(!files.length){say("No supported audio files found. Choose MP3, WAV, M4A, AAC, OGG, FLAC or OPUS files.");e.target.value="";return;}const before=crate.length;files.forEach(addCrate);const added=crate.length-before;renderCrate();say(added+" audio file(s) imported to My Mix. Queue or load them when you are ready.");e.target.value=""});
 $("keylock-a").addEventListener("click",()=>toggleKeylock("a"));
 $("keylock-b").addEventListener("click",()=>toggleKeylock("b"));$("keylock-c").addEventListener("click",()=>toggleKeylock("c"));$("keylock-d").addEventListener("click",()=>toggleKeylock("d"));
