@@ -643,7 +643,7 @@ async function checkRecordingEntitlement(){
  try{return await pulsedeckEntitlementCheck}finally{pulsedeckEntitlementCheck=null}
 }
 
-function applyPerformancePadAccess(allowed){document.querySelectorAll("[data-pd-premium-pad]").forEach(control=>{control.disabled=!allowed});const note=$("pd-performance-pad-note"),status=$("pd-performance-pad-status");if(note)note.hidden=allowed;if(status)status.textContent=allowed?"PADS UNLOCKED":"PREMIUM ACCESS REQUIRED"}
+function applyPerformancePadAccess(allowed){document.querySelectorAll("[data-pd-premium-pad]").forEach(control=>{if(control.matches("button,input,select"))control.disabled=!allowed;control.querySelectorAll?.("button,input,select").forEach(child=>{child.disabled=!allowed})});const note=$("pd-performance-pad-note"),status=$("pd-performance-pad-status");if(note)note.hidden=allowed;if(status)status.textContent=allowed?"PADS UNLOCKED":"PREMIUM ACCESS REQUIRED"}
 document.querySelectorAll("[data-sample]").forEach(button=>button.addEventListener("click",()=>sample(button.dataset.sample)));
 function applyHeadphonePremiumAccess(allowed){for(const id of ["pd-cue-volume","pd-cue-mix","headphone-a","headphone-b"])if($(id))$(id).disabled=!allowed;const note=$("pd-cue-premium-note");if(note)note.hidden=allowed}
 function applyPremiumThemeAccess(allowed){
