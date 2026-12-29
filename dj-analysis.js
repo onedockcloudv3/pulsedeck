@@ -32,3 +32,41 @@ export function phraseAlignedStart(analysis,desired){
  const times=(analysis?.phraseBoundaries||[]).map(p=>p.time).filter(t=>t<=analysis.duration-1);
  return times.length?times.reduce((best,t)=>Math.abs(t-desired)<Math.abs(best-desired)?t:best,times[0]):Math.max(0,desired);
 }
+
+/* Estimate musical key from chroma energy using Goertzel bins and Krumhansl profiles.
+   This is an advisory estimate; noisy, percussive or modal material may be ambiguous. */
+export function estimateMusicalKey(buffer){
+ const names=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+ const major=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
+ const minor=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+ const sr=buffer.sampleRate,mono=buffer.getChannelData(0),n=mono.length;
+ const step=Math.max(1,Math.floor(sr/11025)),rate=sr/step;
+ const startPoints=[.12,.38,.64].map(p=>Math.min(Math.max(0,Math.floor((n- Math.min(n,rate*8))*p)),Math.max(0,n-Math.floor(rate*8))));
+ const chroma=new Float64Array(12);
+ let total=0;
+ for(const start of startPoints){
+  const count=Math.min(Math.floor(rate*8),Math.floor((n-start)/step));
+  if(count<rate*3)continue;
+  for(let midi=36;midi<=83;midi++){
+   const freq=440*Math.pow(2,(midi-69)/12),omega=2*Math.PI*freq/rate,coeff=2*Math.cos(omega);
+   let s1=0,s2=0;
+   for(let i=0;i<count;i++){const sample=mono[(start+i)*step]||0;const s=sample+coeff*s1-s2;s2=s1;s1=s;}
+   const power=Math.max(0,s1*s1+s2*s2-coeff*s1*s2);
+   chroma[midi%12]+=Math.sqrt(power/count);
+  }
+  total++;
+ }
+ if(!total)return null;
+ const mean=chroma.reduce((x,y)=>x+y,0)/12;
+ if(!mean)return null;
+ for(let i=0;i<12;i++)chroma[i]/=mean;
+ let best=null,second=-Infinity;
+ for(let tonic=0;tonic<12;tonic++)for(const [mode,profile] of [["major",major],["minor",minor]]){
+  let score=0,pa=0,pb=0;
+  for(let i=0;i<12;i++){const x=chroma[(i+tonic)%12],y=profile[i];score+=x*y;pa+=x*x;pb+=y*y}
+  score/=Math.sqrt(pa*pb)||1;
+  if(!best||score>best.score){second=best?.score??second;best={tonic,mode,score}}
+  else if(score>second)second=score;
+ }
+ return {...best,name:names[best.tonic]+" "+best.mode,confidence:Math.max(0,Math.min(1,(best.score-second)*5))};
+}
