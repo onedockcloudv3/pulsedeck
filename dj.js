@@ -601,7 +601,8 @@ let pulsedeckRecordingEntitled=false;
 async function checkRecordingEntitlement(){
  const token=localStorage.getItem("pulsedeck_onedock_token")||"";
  pulsedeckRecordingEntitled=false;
- const record=$("record-mix"),saveFile=$("save-mix-file"),saveDrive=$("save-mix-drive"),lock=$("pd-recording-lock"),upgrade=$("pd-recording-upgrade");
+ const record=$("record-mix"),saveFile=$("save-mix-file"),saveDrive=$("save-mix-drive"),lock=$("pd-recording-lock"),upgrade=$("pd-recording-upgrade"),tier=$("pd-tier-label");
+ if(tier)tier.textContent="FREE";
  if(!token){
   if(record){record.disabled=true;record.textContent="🔒 Record Mix · Premium"}
   if(saveFile)saveFile.disabled=true;if(saveDrive)saveDrive.disabled=true;
@@ -616,7 +617,8 @@ async function checkRecordingEntitlement(){
   if(!response.ok)throw Error("Entitlement check failed ("+response.status+")");
   const data=await response.json();
   pulsedeckRecordingEntitled=data?.authenticated===true&&data?.entitlements?.pulsedeck_recording===true;
- }catch(error){pulsedeckRecordingEntitled=false;console.warn("Pulsedeck recording entitlement unavailable:",error?.message||error)}
+  if(tier)tier.textContent=pulsedeckRecordingEntitled?"PREMIUM":"FREE";
+ }catch(error){pulsedeckRecordingEntitled=false;if(tier)tier.textContent="FREE";console.warn("Pulsedeck recording entitlement unavailable:",error?.message||error)}
  if(record){record.disabled=!pulsedeckRecordingEntitled;record.textContent=pulsedeckRecordingEntitled?"● Record mix":"🔒 Record Mix · Premium"}
  if(saveFile)saveFile.disabled=!pulsedeckRecordingEntitled||!lastRecording;
  if(saveDrive)saveDrive.disabled=!pulsedeckRecordingEntitled||!lastRecording;
