@@ -851,6 +851,7 @@ setInterval(()=>{if(!audioContext)return;const playing=Object.values(decks).some
   if(button&&shell){
     const label=()=>{
       const on=document.fullscreenElement===shell;
+       document.body.classList.toggle("pd-fullscreen-active",on);
       button.setAttribute("aria-pressed",String(on));
       button.textContent=on?"Exit full screen":"Full screen";
     };
