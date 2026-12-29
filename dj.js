@@ -13,6 +13,8 @@ import {analyseSections,phraseAlignedStart,estimateMusicalKey} from "./dj-analys
 const $=id=>document.getElementById(id);
 const message=$("dj-message"),crate=[],decks={},upNext=[],playedTrackIds=new Set();
 const sourceOf=track=>track.file?"computer":track.source==="flow"?"flow":"drive";
+const ENERGY_RATINGS_KEY="pulsedeck_energy_ratings_v1";let energyRatings={};try{energyRatings=JSON.parse(localStorage.getItem(ENERGY_RATINGS_KEY)||"{}")||{}}catch{energyRatings={}}
+function saveEnergyRating(track,value){if(!pulsedeckRecordingEntitled){say("Energy Ratings require Pulsedeck Premium.");return}energyRatings[track.id]=value;try{localStorage.setItem(ENERGY_RATINGS_KEY,JSON.stringify(energyRatings))}catch{}say("Energy rating for "+track.name+" set to "+value+"/10.")}
 const sourceNames={computer:"COMPUTER",drive:"MY MUSIC",flow:"FLOW"};
 let audioContext,master,recordDestination,recorder,recorded=[],autoMixTimer=null,autoMixFadeTimer=null,autoMixContinuous=false,autoMixMode="smart",autoMixDuration=30,autoMixStyle="equal",autoMixActiveDeck="a",autoMixShuffle=false,cueBus,cueStream,cueAudio,cueMasterGain,lastRecording=null,recordingStartedAt=0,recordingClock=null,midiAccess=null,headphoneSinkId="default";
 const bpmAnalysisJobs={a:0,b:0};
@@ -780,10 +782,16 @@ function renderLibraryTracks(){
   tick.addEventListener("change",()=>{if(tick.checked)selectedTracks.add(track.id);else selectedTracks.delete(track.id);updateSelection()});
   const name=document.createElement("strong");name.textContent=track.name;name.title=track.name;
   const source=document.createElement("span");source.textContent=flow?(track.artist||"Flow Music"):(track.file?"Computer import":"My Music");
+  const energy=document.createElement("label");energy.className="pd-energy-rating";energy.title="Set track energy from 1 to 10";
+  const energyTitle=document.createElement("span");energyTitle.textContent="ENERGY";
+  const energyValue=document.createElement("output");energyValue.textContent=Number(energyRatings[track.id])||"—";
+  const energyInput=document.createElement("input");energyInput.type="range";energyInput.min="1";energyInput.max="10";energyInput.step="1";energyInput.value=String(Number(energyRatings[track.id])||5);energyInput.disabled=!pulsedeckRecordingEntitled;energyInput.setAttribute("aria-label","Energy rating for "+track.name);
+  energyInput.addEventListener("input",()=>{energyValue.textContent=energyInput.value;saveEnergyRating(track,Number(energyInput.value))});
+  energy.append(energyTitle,energyInput,energyValue);
   const add=document.createElement("button");add.type="button";add.textContent=upNext.some(item=>item.id===track.id)?"✓ Queued":"＋ Add to Up Next";add.disabled=upNext.some(item=>item.id===track.id)||playedTrackIds.has(track.id);add.addEventListener("click",()=>addToUpNext(track));
   const a=document.createElement("button");a.type="button";a.textContent="Deck A";a.addEventListener("click",()=>load("a",track));
   const b=document.createElement("button");b.type="button";b.textContent="Deck B";b.addEventListener("click",()=>load("b",track));
-  row.append(tick,name,source,add,a,b);row.addEventListener("click",event=>{if(event.target.closest("button,input")||!driveLoadTarget)return;load(driveLoadTarget,track);driveLoadTarget=null;const hint=$("drive-load-hint");if(hint)hint.hidden=true;});target.append(row);
+  row.append(tick,name,source,energy,add,a,b);row.addEventListener("click",event=>{if(event.target.closest("button,input")||!driveLoadTarget)return;load(driveLoadTarget,track);driveLoadTarget=null;const hint=$("drive-load-hint");if(hint)hint.hidden=true;});target.append(row);
  }
  updateSelection();
 }
