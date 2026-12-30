@@ -880,3 +880,18 @@ body.onedock-dj-page[data-pd-studio-theme="club"]{--dj-bg:#100b12!important;--dj
   .dj-lower-stage>.dj-upnext .dj-upnext-head{align-items:flex-start;flex-direction:column}
   .dj-lower-stage>.dj-mixer .mixer-grid{grid-template-columns:1fr 2fr 1fr}
 }
+
+
+/* Deck-mode JavaScript adds .mode-2; keep the requested equal-width columns. */
+@media(min-width:981px){
+  .dj-stage.mode-2{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+  .dj-stage.mode-2>.deck-a{grid-column:1;grid-row:1}
+  .dj-stage.mode-2>.dj-center{grid-column:2;grid-row:1;display:flex;flex-direction:column;height:100%}
+  .dj-stage.mode-2>.deck-b{grid-column:3;grid-row:1}
+}
+@media(min-width:761px) and (max-width:980px){
+  .dj-stage.mode-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dj-stage.mode-2>.deck-a{grid-column:1;grid-row:1}
+  .dj-stage.mode-2>.deck-b{grid-column:2;grid-row:1}
+  .dj-stage.mode-2>.dj-center{grid-column:1/-1;grid-row:2;height:auto}
+}
