@@ -63,13 +63,7 @@
       <audio id="audio-a" preload="metadata" crossorigin="anonymous"></audio>
     </article>
     <aside class="dj-center">
-      <section class="dj-upnext" aria-label="Up Next queue">
-        <div class="dj-upnext-head"><div><span class="dj-featured">PLAY ORDER</span><h2>Up Next</h2><p>Arrange the tracks AutoMix should play next.</p></div><div class="dj-upnext-actions"><span id="upnext-count" class="dj-upnext-count">0 tracks</span><button type="button" id="clear-queue">Clear Queue</button></div></div>
-        <div id="upnext-dropzone" class="dj-upnext-dropzone" aria-label="Drop tracks here to queue">
-          <div id="upnext-empty" class="dj-upnext-empty">Add tracks from My Music or Flow Music using + Add to Up Next.</div>
-          <ol id="upnext-list" class="dj-upnext-list"></ol>
-        </div>
-      </section>
+
   <section class="dj-automix-section" aria-label="AutoMix">
         <div class="dj-automix">
           <div class="dj-automix-heading"><span class="dj-featured">FEATURED</span><strong>Automix</strong></div>
@@ -86,22 +80,14 @@
             <div class="automix-key-pair"><span>KEY A <strong id="automix-key-a">—</strong></span><span class="automix-match-arrow">♪</span><span>KEY B <strong id="automix-key-b">—</strong></span><span class="automix-tempo" id="automix-key-match">Analyse both tracks</span></div>
             <div class="automix-advice"><span>Suggested <strong id="automix-suggest-mode">Beat-match blend</strong></span><span>Blend <strong id="automix-suggest-duration">30 seconds</strong></span><button id="automix-apply-suggestion" type="button" disabled>Use suggestion</button></div>
           </div>
-          <div id="automix-progress" class="automix-progress" hidden aria-live="polite"><div class="automix-progress-top"><strong id="automix-phase">WAITING FOR TRANSITION</strong><strong>Next transition <span id="automix-countdown">0:00</span></strong></div><div class="automix-track"><span id="automix-progress-bar"></span></div><div class="automix-track-names"><div><small>CURRENT SONG</small><strong id="automix-current">—</strong></div><div><small>NEXT SONG · QUEUED</small><span id="automix-next-live">—</span></div></div></div>
+</div>
           <div class="dj-automix-actions"><button id="automix-shuffle" type="button" aria-pressed="false" title="Shuffle the AutoMix play order">🔀 Shuffle Off</button><button id="automix" type="button">▶ Start AutoMix</button><button id="mix-in-now" type="button" disabled>⏭ Mix in now</button><button id="stop-all" type="button">■ Stop all</button></div>
         </div>
-      </section>
-<section class="dj-mixer" aria-label="Main mixer">
-        <div class="mixer-heading"><div><p class="dj-eyebrow">THE MIX</p><h2>Master mixer</h2></div><div class="master-meter"><span id="master-level"></span></div></div>
-        <div class="mixer-grid">
-          <div class="mixer-channel"><label for="channel-a">A</label><input id="channel-a" type="range" min="0" max="1" step=".01" value="1" aria-label="Deck A level"></div>
-          <div class="crossfader"><label for="crossfader">CROSSFADER</label><div class="cross-labels"><span>A</span><span>CENTRE</span><span>B</span></div><input id="crossfader" type="range" min="0" max="1" step=".01" value=".5"><div class="cross-track"></div></div>
-          <div class="mixer-channel"><label for="channel-b">B</label><input id="channel-b" type="range" min="0" max="1" step=".01" value="1" aria-label="Deck B level"></div><div class="mixer-channel"><label for="channel-c">C</label><input id="channel-c" type="range" min="0" max="1" step=".01" value="1" aria-label="Deck C level"></div><div class="mixer-channel"><label for="channel-d">D</label><input id="channel-d" type="range" min="0" max="1" step=".01" value="1" aria-label="Deck D level"></div>
-        </div>
-      </section>
-      <section class="pd-performance-pad-panel" aria-label="Performance pads">
-        <div class="pd-performance-pad-heading"><div><p class="dj-eyebrow">PULSEDECK PREMIUM</p><h2>Performance Pads</h2><p>Trigger samples and performance effects while mixing.</p></div><span class="pd-pad-lock" id="pd-performance-pad-status">Premium access required</span></div>
-        <div class="pd-performance-pad-grid"><button type="button" data-pd-premium-pad data-sample="kick"><span>01</span>Kick</button><button type="button" data-pd-premium-pad data-sample="clap"><span>02</span>Clap</button><button type="button" data-pd-premium-pad data-sample="hat"><span>03</span>Hi-hat</button><button type="button" data-pd-premium-pad data-sample="sweep"><span>04</span>Sweep</button></div>
-        <p class="pd-performance-pad-note" id="pd-performance-pad-note">Unlock hot cues, beat jumps, loops, sample pads and effect triggers with Pulsedeck Premium. <a href="https://onedock.cloud/pulsedeck" target="_blank" rel="noopener">Upgrade →</a></p>
+        <section class="dj-transition-panel" aria-label="Next song transition">
+          <div class="dj-transition-heading"><strong>Next Song Transition</strong><span class="dj-transition-live">LIVE</span></div>
+          <div class="dj-transition-idle">Transition countdown and current / next track details will appear here when AutoMix is running.</div>
+                    <div id="automix-progress" class="automix-progress" hidden aria-live="polite"><div class="automix-progress-top"><strong id="automix-phase">WAITING FOR TRANSITION</strong><strong>Next transition <span id="automix-countdown">0:00</span></strong></div><div class="automix-track"><span id="automix-progress-bar"></span></div><div class="automix-track-names"><div><small>CURRENT SONG</small><strong id="automix-current">—</strong></div><div><small>NEXT SONG · QUEUED</small><span id="automix-next-live">—</span></div></div>
+        </section>
       </section>
     </aside>
     <article class="dj-deck deck-b" data-deck="b">
@@ -152,6 +138,29 @@
       <audio id="audio-d" preload="metadata" crossorigin="anonymous"></audio>
     </article>
   </section>
+
+  <section class="dj-lower-stage" aria-label="Queue and master mixer">
+          <section class="dj-upnext" aria-label="Up Next queue">
+        <div class="dj-upnext-head"><div><span class="dj-featured">PLAY ORDER</span><h2>Up Next</h2><p>Arrange the tracks AutoMix should play next.</p></div><div class="dj-upnext-actions"><span id="upnext-count" class="dj-upnext-count">0 tracks</span><button type="button" id="clear-queue">Clear Queue</button></div></div>
+        <div id="upnext-dropzone" class="dj-upnext-dropzone" aria-label="Drop tracks here to queue">
+          <div id="upnext-empty" class="dj-upnext-empty">Add tracks from My Music or Flow Music using + Add to Up Next.</div>
+          <ol id="upnext-list" class="dj-upnext-list"></ol>
+        </div>
+      </section>
+    <section class="dj-mixer" aria-label="Main mixer">
+        <div class="mixer-heading"><div><p class="dj-eyebrow">THE MIX</p><h2>Master mixer</h2></div><div class="master-meter"><span id="master-level"></span></div></div>
+        <div class="mixer-grid">
+          <div class="mixer-channel"><label for="channel-a">A</label><input id="channel-a" type="range" min="0" max="1" step=".01" value="1" aria-label="Deck A level"></div>
+          <div class="crossfader"><label for="crossfader">CROSSFADER</label><div class="cross-labels"><span>A</span><span>CENTRE</span><span>B</span></div><input id="crossfader" type="range" min="0" max="1" step=".01" value=".5"><div class="cross-track"></div></div>
+          <div class="mixer-channel"><label for="channel-b">B</label><input id="channel-b" type="range" min="0" max="1" step=".01" value="1" aria-label="Deck B level"></div><div class="mixer-channel"><label for="channel-c">C</label><input id="channel-c" type="range" min="0" max="1" step=".01" value="1" aria-label="Deck C level"></div><div class="mixer-channel"><label for="channel-d">D</label><input id="channel-d" type="range" min="0" max="1" step=".01" value="1" aria-label="Deck D level"></div>
+        </div>
+      </section>
+  </section>
+  <section class="pd-performance-pad-panel" aria-label="Performance pads">
+        <div class="pd-performance-pad-heading"><div><p class="dj-eyebrow">PULSEDECK PREMIUM</p><h2>Performance Pads</h2><p>Trigger samples and performance effects while mixing.</p></div><span class="pd-pad-lock" id="pd-performance-pad-status">Premium access required</span></div>
+        <div class="pd-performance-pad-grid"><button type="button" data-pd-premium-pad data-sample="kick"><span>01</span>Kick</button><button type="button" data-pd-premium-pad data-sample="clap"><span>02</span>Clap</button><button type="button" data-pd-premium-pad data-sample="hat"><span>03</span>Hi-hat</button><button type="button" data-pd-premium-pad data-sample="sweep"><span>04</span>Sweep</button></div>
+        <p class="pd-performance-pad-note" id="pd-performance-pad-note">Unlock hot cues, beat jumps, loops, sample pads and effect triggers with Pulsedeck Premium. <a href="https://onedock.cloud/pulsedeck" target="_blank" rel="noopener">Upgrade →</a></p>
+      </section>
 
   <section class="pd-control-accordions" aria-label="Studio utilities">
     <details class="pd-control-section" id="studio-recording"><summary><span class="pd-section-icon">●</span> Recording <span class="pd-chevron">⌄</span></summary><div class="pd-section-body" id="pd-recording-content"><p class="pd-section-note">Record your live mix, save a finished audio file, or save it to OneDock Drive.</p></div></details>
