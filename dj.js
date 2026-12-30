@@ -1153,3 +1153,16 @@ async function initDjWorkspacePersistence(){
  scheduleDjMixSave();
 }
 void initDjWorkspacePersistence();
+
+// Publish a lightweight cross-tab snapshot for the transparent streaming browser source.
+const PD_STREAM_STATE_KEY="pulsedeck_stream_overlay_state_v1";
+function publishStreamingOverlayState(){
+ try{
+  const snapshot={updatedAt:Date.now(),decks:{}};
+  for(const id of ["a","b"]){const deck=decks[id],audio=deck?.audio,track=deck?.track;snapshot.decks[id]={name:track?.name||"",artist:track?.artist||"",playing:!!audio&&!audio.paused&&!!track,time:Number(audio?.currentTime)||0,duration:Number(audio?.duration)||0,bpm:Number(deck?.bpm)||0};}
+  localStorage.setItem(PD_STREAM_STATE_KEY,JSON.stringify(snapshot));
+ }catch(error){console.debug("Streaming overlay state unavailable",error)}
+}
+setInterval(publishStreamingOverlayState,500);
+document.addEventListener("play",publishStreamingOverlayState,true);
+document.addEventListener("pause",publishStreamingOverlayState,true);
