@@ -63,8 +63,7 @@
       <audio id="audio-a" preload="metadata" crossorigin="anonymous"></audio>
     </article>
     <aside class="dj-center">
-
-  <section class="dj-automix-section" aria-label="AutoMix">
+      <section class="dj-automix-section" aria-label="AutoMix">
         <div class="dj-automix">
           <div class="dj-automix-heading"><span class="dj-featured">FEATURED</span><strong>Automix</strong></div>
           <p>AutoMix analyses beat grids, phrase boundaries, quieter sections and vocal-like activity to plan cleaner hand-offs. Section and vocal readings are estimates, not isolated stems.</p>
@@ -80,13 +79,16 @@
             <div class="automix-key-pair"><span>KEY A <strong id="automix-key-a">—</strong></span><span class="automix-match-arrow">♪</span><span>KEY B <strong id="automix-key-b">—</strong></span><span class="automix-tempo" id="automix-key-match">Analyse both tracks</span></div>
             <div class="automix-advice"><span>Suggested <strong id="automix-suggest-mode">Beat-match blend</strong></span><span>Blend <strong id="automix-suggest-duration">30 seconds</strong></span><button id="automix-apply-suggestion" type="button" disabled>Use suggestion</button></div>
           </div>
-</div>
           <div class="dj-automix-actions"><button id="automix-shuffle" type="button" aria-pressed="false" title="Shuffle the AutoMix play order">🔀 Shuffle Off</button><button id="automix" type="button">▶ Start AutoMix</button><button id="mix-in-now" type="button" disabled>⏭ Mix in now</button><button id="stop-all" type="button">■ Stop all</button></div>
         </div>
         <section class="dj-transition-panel" aria-label="Next song transition">
           <div class="dj-transition-heading"><strong>Next Song Transition</strong><span class="dj-transition-live">LIVE</span></div>
           <div class="dj-transition-idle">Transition countdown and current / next track details will appear here when AutoMix is running.</div>
-                    <div id="automix-progress" class="automix-progress" hidden aria-live="polite"><div class="automix-progress-top"><strong id="automix-phase">WAITING FOR TRANSITION</strong><strong>Next transition <span id="automix-countdown">0:00</span></strong></div><div class="automix-track"><span id="automix-progress-bar"></span></div><div class="automix-track-names"><div><small>CURRENT SONG</small><strong id="automix-current">—</strong></div><div><small>NEXT SONG · QUEUED</small><span id="automix-next-live">—</span></div></div>
+          <div id="automix-progress" class="automix-progress" hidden aria-live="polite">
+            <div class="automix-progress-top"><strong id="automix-phase">WAITING FOR TRANSITION</strong><strong>Next transition <span id="automix-countdown">0:00</span></strong></div>
+            <div class="automix-track"><span id="automix-progress-bar"></span></div>
+            <div class="automix-track-names"><div><small>CURRENT SONG</small><strong id="automix-current">—</strong></div><div><small>NEXT SONG · QUEUED</small><span id="automix-next-live">—</span></div></div>
+          </div>
         </section>
       </section>
     </aside>
