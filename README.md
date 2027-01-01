@@ -20,3 +20,7 @@ OneDock Premium streaming is a separate OAuth integration. It is intentionally n
 - Cloud Run service: `pulsedeck` in `us-west1`
 - Public URL: `https://pulsedeck.onedock.cloud` (map the custom domain to this Cloud Run service)
 - Required env: `DATABASE_URL`, `APP_SECRET`, `ALLOWED_ORIGIN=https://pulsedeck.onedock.cloud`
+
+## Deployment
+
+See [GOOGLE_CLOUD_DEPLOYMENT.md](./GOOGLE_CLOUD_DEPLOYMENT.md) for the complete Google Cloud Run, Cloud Build, Artifact Registry, secrets, custom-domain, and verification setup.
