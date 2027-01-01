@@ -1,10 +1,17 @@
 import http from "node:http";
 import {randomBytes,createHash,scrypt as scryptCb,timingSafeEqual,createHmac} from "node:crypto";
 import {promisify} from "node:util";
+import {createReadStream, existsSync, statSync} from "node:fs";
+import {extname, join, normalize, resolve} from "node:path";
+import {fileURLToPath} from "node:url";
 import pg from "pg";
 const {Pool}=pg, scrypt=promisify(scryptCb);
 const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false},max:5});
-const port=Number(process.env.PORT||10000), origin=process.env.ALLOWED_ORIGIN||"https://pulsedeck-ym2j.onrender.com", secret=process.env.APP_SECRET||"";
+const port=Number(process.env.PORT||8080), origin=process.env.ALLOWED_ORIGIN||"https://pulsedeck.onedock.cloud", secret=process.env.APP_SECRET||"";
+const root=resolve(fileURLToPath(new URL(".", import.meta.url)));
+const types={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".svg":"image/svg+xml",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".gif":"image/gif",".webp":"image/webp",".ico":"image/x-icon",".json":"application/json; charset=utf-8"};
+function sendFile(res, file){res.writeHead(200,{"Content-Type":types[extname(file)]||"application/octet-stream","Cache-Control":"public, max-age=300","X-Content-Type-Options":"nosniff"});createReadStream(file).pipe(res);}
+function serveStatic(req,res,pathname){if(req.method!=="GET"&&req.method!=="HEAD")return false;let rel=pathname==="/"?"index.html":pathname.slice(1);rel=normalize(rel).replace(/^(\.\.(\/|\\|$))+/,"");const file=join(root,rel);if(!file.startsWith(root)||!existsSync(file)||!statSync(file).isFile())return false;if(req.method==="HEAD"){res.writeHead(200,{"Content-Type":types[extname(file)]||"application/octet-stream"});res.end();return true;}sendFile(res,file);return true;}
 const json=(res,status,data)=>{res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"});res.end(JSON.stringify(data));};
 const hash=v=>createHash("sha256").update(v).digest("hex");
 const token=()=>randomBytes(32).toString("base64url");
@@ -13,6 +20,7 @@ async function body(req,limit=65536){let raw="";for await(const chunk of req){ra
 async function auth(req){const h=req.headers.authorization||"";const m=/^Bearer ([A-Za-z0-9_-]{40,60})$/.exec(h);if(!m)throw Object.assign(new Error("Sign in to continue"),{status:401});const {rows}=await pool.query("SELECT u.id,u.email FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now()",[hash(m[1])]);if(!rows[0])throw Object.assign(new Error("Session expired. Sign in again."),{status:401});return rows[0];}
 async function handle(req,res){const reqOrigin=req.headers.origin;if(reqOrigin&&reqOrigin!==origin)return json(res,403,{error:"Origin not allowed"});if(reqOrigin){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Access-Control-Allow-Headers","Authorization,Content-Type");res.setHeader("Access-Control-Allow-Methods","GET,POST,DELETE,OPTIONS");res.setHeader("Vary","Origin");}if(req.method==="OPTIONS"){res.writeHead(204);return res.end();}
 const url=new URL(req.url,"http://localhost"),p=url.pathname;
+if(req.method==="GET"&&!p.startsWith("/api/")&&p!=="/health"&&serveStatic(req,res,p))return;
 if(p==="/health"&&req.method==="GET"){await pool.query("SELECT 1");return json(res,200,{ok:true,service:"Pulsedeck API"});}
 if(p==="/api/auth/register"&&req.method==="POST"){const b=await body(req);const email=String(b.email||"").trim().toLowerCase(),password=String(b.password||"");if(!emailOk(email)||password.length<10||password.length>200)return json(res,400,{error:"Enter a valid email and a password of at least 10 characters."});const salt=randomBytes(16).toString("hex"),derived=await scrypt(password,salt,64);try{const {rows}=await pool.query("INSERT INTO users(email,password_hash) VALUES($1,$2) RETURNING id,email",[email,salt+":"+derived.toString("hex")]);const t=token();await pool.query("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '30 days')",[hash(t),rows[0].id]);return json(res,201,{user:rows[0],token:t});}catch(e){if(e.code==="23505")return json(res,409,{error:"An account with that email already exists."});throw e;}}
 if(p==="/api/auth/login"&&req.method==="POST"){const b=await body(req),email=String(b.email||"").trim().toLowerCase(),password=String(b.password||"");const {rows}=await pool.query("SELECT id,email,password_hash FROM users WHERE email=$1",[email]);if(!rows[0])return json(res,401,{error:"Email or password is incorrect."});const [salt,stored]=rows[0].password_hash.split(":"),actual=await scrypt(password,salt,64),expected=Buffer.from(stored,"hex");if(actual.length!==expected.length||!timingSafeEqual(actual,expected))return json(res,401,{error:"Email or password is incorrect."});const t=token();await pool.query("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '30 days')",[hash(t),rows[0].id]);return json(res,200,{user:{id:rows[0].id,email},token:t});}
